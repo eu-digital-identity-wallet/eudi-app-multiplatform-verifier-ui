@@ -72,8 +72,6 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 
 - **JDK 17** (the Gradle toolchain is pinned to 17)
 - **Android Studio** (latest stable) — for the Android app
-- **Android SDK Platform 37.1** (`compileSdk` 37, minor version 1), which Compose
-  Multiplatform requires; Android Studio's SDK Manager installs it
 - **Xcode 16 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
 
