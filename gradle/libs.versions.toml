@@ -2,7 +2,7 @@
 
 # Android Gradle Plugin, Kotlin & symbol processing
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # Compose Multiplatform
 composeMultiplatform = "1.13.0"
@@ -41,7 +41,7 @@ core = "0.1.0"
 kover = "0.9.11"
 
 # Testing
-mokkery = "3.6.0"
+mokkery = "3.7.0"
 turbine = "1.2.1"
 kotlinxCoroutinesTest = "1.11.0"
 
