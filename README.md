@@ -2,7 +2,7 @@
 
 [![License: EUPL 1.2](https://img.shields.io/badge/License-EUPL%201.2-blue.svg)](https://joinup.ec.europa.eu/software/page/eupl)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12.2-4285F4.svg)](https://www.jetbrains.com/lp/compose-multiplatform/)
+[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.13.0-4285F4.svg)](https://www.jetbrains.com/lp/compose-multiplatform/)
 [![Android API](https://img.shields.io/badge/Android%20API-29%2B-3DDC84.svg?logo=android)](https://developer.android.com/about/versions/10)
 [![iOS](https://img.shields.io/badge/iOS-18.6%2B-000000.svg?logo=apple)](https://developer.apple.com/ios/)
 [![SonarCloud](https://img.shields.io/badge/SonarCloud-enabled-F3702A.svg?logo=sonarcloud)](https://sonarcloud.io)
@@ -72,6 +72,8 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 
 - **JDK 17** (the Gradle toolchain is pinned to 17)
 - **Android Studio** (latest stable) — for the Android app
+- **Android SDK Platform 37.1** (`compileSdk` 37, minor version 1), which Compose
+  Multiplatform requires; Android Studio's SDK Manager installs it
 - **Xcode 16 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
 

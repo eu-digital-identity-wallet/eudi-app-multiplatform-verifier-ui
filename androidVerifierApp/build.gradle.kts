@@ -22,6 +22,7 @@ plugins {
 }
 
 val sdkVersion = project.property("sdkVersion") as String
+val sdkMinorVersion = project.property("sdkMinorVersion") as String
 val targetSdkVersion = project.property("targetSdkVersion") as String
 val minSDKVersion = project.property("minSDKVersion") as String
 
@@ -34,6 +35,7 @@ configure<ApplicationExtension> {
 
     namespace = "eu.europa.ec.euidi.verifier"
     compileSdk = Integer.parseInt(sdkVersion)
+    compileSdkMinor = Integer.parseInt(sdkMinorVersion)
 
     defaultConfig {
         applicationId = "eu.europa.ec.euidi.verifier"

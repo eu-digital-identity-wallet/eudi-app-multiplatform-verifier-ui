@@ -28,6 +28,7 @@ plugins {
 }
 
 val sdkVersion = project.property("sdkVersion") as String
+val sdkMinorVersion = project.property("sdkMinorVersion") as String
 val minSDKVersion = project.property("minSDKVersion") as String
 
 kotlin {
@@ -37,7 +38,11 @@ kotlin {
     android {
 
         namespace = "eu.europa.ec.euidi.verifier.shared"
-        compileSdk = Integer.parseInt(sdkVersion)
+        compileSdk {
+            version = release(Integer.parseInt(sdkVersion)) {
+                minorApiLevel = Integer.parseInt(sdkMinorVersion)
+            }
+        }
         minSdk = Integer.parseInt(minSDKVersion)
 
         experimentalProperties["android.experimental.kmp.enableAndroidResources"] = true
