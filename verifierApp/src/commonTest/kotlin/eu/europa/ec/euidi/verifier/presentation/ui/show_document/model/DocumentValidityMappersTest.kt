@@ -64,9 +64,10 @@ class DocumentValidityMappersTest {
         )
 
         // When
-        val ui = domain.toUi()
+        val ui = domain.toUi(isIssuerTrusted = true)
 
         // Then
+        assertEquals(true, ui.isIssuerTrusted)
         assertEquals(true, ui.isDeviceSignatureValid)
         assertEquals(false, ui.isIssuerSignatureValid)
         assertEquals(true, ui.isDataIntegrityIntact)
@@ -89,9 +90,10 @@ class DocumentValidityMappersTest {
         )
 
         // When
-        val ui = domain.toUi()
+        val ui = domain.toUi(isIssuerTrusted = false)
 
         // Then
+        assertEquals(false, ui.isIssuerTrusted)
         assertEquals(false, ui.isDeviceSignatureValid)
         assertEquals(false, ui.isIssuerSignatureValid)
         assertEquals(false, ui.isDataIntegrityIntact)
@@ -105,13 +107,14 @@ class DocumentValidityMappersTest {
     //region toListItems
 
     /**
-     * validFrom is null and dropped, so the result holds the three boolean items plus signed
-     * and validUntil, five in all.
+     * validFrom is null and dropped, so the result holds the four boolean items plus signed
+     * and validUntil, six in all.
      */
     @Test
-    fun `Given a validity UI with one null date When it is mapped to list items Then three boolean items and the non-null dates are returned`() {
+    fun `Given a validity UI with one null date When it is mapped to list items Then four boolean items and the non-null dates are returned`() {
         // Given
         val ui = DocumentValidityUi(
+            isIssuerTrusted = false,
             isDeviceSignatureValid = true,
             isIssuerSignatureValid = false,
             isDataIntegrityIntact = true,
@@ -129,6 +132,7 @@ class DocumentValidityMappersTest {
         // Then
         assertEquals(
             listOf(
+                "show_documents_screen_item_is_issuer_trusted" to "false",
                 "show_documents_screen_item_is_data_integrity_intact" to "true",
                 "show_documents_screen_item_is_device_signature_valid" to "true",
                 "show_documents_screen_item_is_issuer_signature_valid" to "false",
@@ -140,9 +144,10 @@ class DocumentValidityMappersTest {
     }
 
     @Test
-    fun `Given a validity UI with all dates null When it is mapped to list items Then only the three boolean items are returned`() {
+    fun `Given a validity UI with all dates null When it is mapped to list items Then only the four boolean items are returned`() {
         // Given
         val ui = DocumentValidityUi(
+            isIssuerTrusted = true,
             isDeviceSignatureValid = false,
             isIssuerSignatureValid = false,
             isDataIntegrityIntact = false,
@@ -160,6 +165,7 @@ class DocumentValidityMappersTest {
         // Then
         assertEquals(
             listOf(
+                "show_documents_screen_item_is_issuer_trusted" to "true",
                 "show_documents_screen_item_is_data_integrity_intact" to "false",
                 "show_documents_screen_item_is_device_signature_valid" to "false",
                 "show_documents_screen_item_is_issuer_signature_valid" to "false",

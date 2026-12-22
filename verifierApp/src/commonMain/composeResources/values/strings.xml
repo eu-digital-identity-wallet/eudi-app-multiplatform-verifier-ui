@@ -104,6 +104,7 @@
     <string name="show_documents_screen_item_gender_female">Female</string>
     <string name="show_documents_screen_item_gender_not_known">Not known</string>
     <string name="show_documents_screen_item_gender_not_applicable">Not applicable</string>
+    <string name="show_documents_screen_item_is_issuer_trusted">Is issuer trusted?</string>
     <string name="show_documents_screen_item_is_data_integrity_intact">Is data integrity intact?</string>
     <string name="show_documents_screen_item_is_device_signature_valid">Is device signature valid?</string>
     <string name="show_documents_screen_item_is_issuer_signature_valid">Is issuer signature valid?</string>

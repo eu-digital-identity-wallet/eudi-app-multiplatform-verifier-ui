@@ -41,6 +41,12 @@ internal interface ConfigProvider {
 
     fun getDocumentModes(attestationType: AttestationType): List<DocumentMode>
 
+    /**
+     * The trust anchors of the app, as PEM certificates.
+     *
+     * A received document is shown as issued by a trusted issuer only when the certificate that
+     * signed it chains up to one of them.
+     */
     suspend fun getCertificates(): List<String>
 }
 

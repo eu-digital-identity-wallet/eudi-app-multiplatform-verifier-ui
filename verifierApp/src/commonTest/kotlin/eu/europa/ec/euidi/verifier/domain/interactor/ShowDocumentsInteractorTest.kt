@@ -92,7 +92,7 @@ class ShowDocumentsInteractorTest {
 
     /**
      * One UI claim per claim entry, with an id provided by the uuid provider.
-     * 3 boolean validity items + 3 non-null string validity items.
+     * 4 boolean validity items + 3 non-null string validity items.
      */
     @Test
     fun `Given an interactor and a received document When it is transformed Then one DocumentUi with its claim and validity items is returned`() =
@@ -105,6 +105,7 @@ class ShowDocumentsInteractorTest {
                 documentType = AttestationType.Pid,
                 claims = mapOf(ClaimItem("given_name") to "John"),
                 documentValidity = DocumentValidityUi(
+                    isIssuerTrusted = true,
                     isDeviceSignatureValid = true,
                     isIssuerSignatureValid = false,
                     isDataIntegrityIntact = true,
@@ -130,7 +131,7 @@ class ShowDocumentsInteractorTest {
             assertTrue(claimMain is ListItemMainContentDataUi.Text)
             assertEquals("John", claimMain.text)
 
-            assertEquals(6, documentUi.validityInfo.size)
+            assertEquals(7, documentUi.validityInfo.size)
         }
 
     //endregion

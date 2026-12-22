@@ -47,6 +47,7 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import eu.europa.ec.eudi.verifier.core.logging.Logger as CoreLogger
 
 @OptIn(ExperimentalTime::class)
 internal class AndroidTransferController(
@@ -68,15 +69,19 @@ internal class AndroidTransferController(
     override fun initializeVerifier(certificates: List<String>, logger: Logger) {
         if (::eudiVerifier.isInitialized.not()) {
 
+            val config = EudiVerifierConfig {
+                configureLogging(level = logger.level)
+            }
+
             eudiVerifier = EudiVerifier(
                 context = context,
-                config = EudiVerifierConfig {
-                    configureLogging(level = logger.level)
-                }
+                config = config
             ) {
 
-                val x509Certificates = certificates.mapNotNull {
-                    pemToX509Certificate(it).getOrNull()
+                val x509Certificates = certificates.mapNotNull { pem ->
+                    pemToX509Certificate(pem)
+                        .onFailure { error -> config.logInvalidCertificate(error) }
+                        .getOrNull()
                 }
 
                 trustedCertificates(
@@ -221,6 +226,17 @@ internal class AndroidTransferController(
         }
     }
 
+    private fun EudiVerifierConfig.logInvalidCertificate(error: Throwable) {
+        CoreLogger(config = this).log(
+            CoreLogger.Record(
+                level = CoreLogger.LEVEL_ERROR,
+                message = "A trust anchor is not a valid certificate and is ignored",
+                thrown = error,
+                sourceClassName = TAG
+            )
+        )
+    }
+
     private fun RequestedDocumentUi.transformToDocRequest(
         retainData: Boolean
     ): DocRequest {
@@ -243,4 +259,8 @@ internal class AndroidTransferController(
         DeviceRequest(
             docRequests = this
         )
+
+    private companion object {
+        const val TAG = "AndroidTransferController"
+    }
 }

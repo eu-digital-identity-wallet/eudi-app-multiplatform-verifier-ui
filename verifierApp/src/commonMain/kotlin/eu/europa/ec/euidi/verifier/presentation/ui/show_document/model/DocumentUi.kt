@@ -29,6 +29,7 @@ import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_data_integrity_intact
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_device_signature_valid
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_issuer_signature_valid
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_issuer_trusted
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_signed
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_valid_from
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_valid_until
@@ -51,6 +52,7 @@ internal data class DocumentUi(
 
 @CommonParcelize
 internal data class DocumentValidityUi(
+    val isIssuerTrusted: Boolean,
     val isDeviceSignatureValid: Boolean,
     val isIssuerSignatureValid: Boolean,
     val isDataIntegrityIntact: Boolean,
@@ -59,8 +61,9 @@ internal data class DocumentValidityUi(
     val validUntil: String?,
 ) : CommonParcelable
 
-internal fun DocumentValidityDomain.toUi(): DocumentValidityUi {
+internal fun DocumentValidityDomain.toUi(isIssuerTrusted: Boolean): DocumentValidityUi {
     return DocumentValidityUi(
+        isIssuerTrusted = isIssuerTrusted,
         isDeviceSignatureValid = isDeviceSignatureValid ?: false,
         isIssuerSignatureValid = isIssuerSignatureValid ?: false,
         isDataIntegrityIntact = isDataIntegrityIntact ?: false,
@@ -75,6 +78,13 @@ internal fun DocumentValidityUi.toListItems(
     uuidProvider: UuidProvider,
 ): List<ListItemDataUi> {
     val boolItems = listOf(
+        buildBoolItem(
+            id = uuidProvider.provideUuid(),
+            value = isIssuerTrusted,
+            overlineText = resourceProvider.getSharedString(
+                Res.string.show_documents_screen_item_is_issuer_trusted
+            )
+        ),
         buildBoolItem(
             id = uuidProvider.provideUuid(),
             value = isDataIntegrityIntact,

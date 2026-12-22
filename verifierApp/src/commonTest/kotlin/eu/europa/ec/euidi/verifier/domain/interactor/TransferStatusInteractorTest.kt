@@ -35,8 +35,6 @@ import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
-import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
-import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eu.europa.ec.euidi.verifier.testutil.documentTypeResourceProvider
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
@@ -89,21 +87,7 @@ class TransferStatusInteractorTest {
             // Given
             val interactor = createInteractor()
 
-            val received = listOf(
-                ReceivedDocumentDomain(
-                    isTrusted = true,
-                    docType = AttestationType.Pid.docType,
-                    claims = mapOf(ClaimItem("given_name") to "John"),
-                    validity = DocumentValidityDomain(
-                        isDeviceSignatureValid = true,
-                        isIssuerSignatureValid = true,
-                        isDataIntegrityIntact = true,
-                        signed = null,
-                        validFrom = null,
-                        validUntil = null,
-                    )
-                )
-            )
+            val received = listOf(TestData.pidReceivedDocumentDomain)
 
             // When
             val result = interactor.transformToReceivedDocumentsUi(
@@ -118,6 +102,28 @@ class TransferStatusInteractorTest {
             assertEquals(AttestationType.Pid, doc.documentType)
             assertEquals(mapOf(ClaimItem("given_name") to "John"), doc.claims)
             assertEquals(TestData.validDocumentValidityUi, doc.documentValidity)
+        }
+
+    @Test
+    fun `Given a trusted and an untrusted document When they are transformed to UI models Then each one keeps its own trust result`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = emptyList(),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain.copy(isTrusted = true),
+                    TestData.pidReceivedDocumentDomain.copy(isTrusted = false),
+                )
+            )
+
+            // Then
+            assertEquals(
+                listOf(true, false),
+                result.map { it.documentValidity.isIssuerTrusted }
+            )
         }
 
     @Test
