@@ -40,6 +40,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.ClickableArea.TRAILING
 import eu.europa.ec.euidi.verifier.presentation.component.preview.PreviewTheme
 import eu.europa.ec.euidi.verifier.presentation.component.preview.ThemeModePreviews
 import eu.europa.ec.euidi.verifier.presentation.component.utils.DEFAULT_ICON_SIZE
+import eu.europa.ec.euidi.verifier.presentation.component.utils.ICON_SIZE_32
 import eu.europa.ec.euidi.verifier.presentation.component.utils.ICON_SIZE_40
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SIZE_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
@@ -101,7 +102,7 @@ internal sealed class ListItemMainContentDataUi {
  *
  * This sealed class provides a structured way to define the different types of
  * content that can be displayed at the leading edge of a list item. It supports
- * icons and user images (loaded from base64 strings).
+ * icons, user images (loaded from base64 strings) and the number of a step.
  *
  * Each subclass of `ListItemLeadingContentData` represents a distinct type of
  * leading content, allowing for flexible and varied visual elements in lists.
@@ -121,6 +122,11 @@ internal sealed class ListItemLeadingContentDataUi {
     data class UserImage(
         override val size: Int = ICON_SIZE_40,
         val userBase64Image: String,
+    ) : ListItemLeadingContentDataUi()
+
+    data class Step(
+        override val size: Int = ICON_SIZE_32,
+        val stepBadgeData: StepBadgeDataUi,
     ) : ListItemLeadingContentDataUi()
 }
 
@@ -172,7 +178,8 @@ internal enum class ClickableArea {
  * It also supports hiding sensitive content by blurring it on devices with Android S and above.
  *
  * **Content Customization:**
- * - **Leading Content:** Can be an icon or a user image specified by [ListItemDataUi.leadingContentData].
+ * - **Leading Content:** Can be an icon, a user image or the number of a step
+ *   specified by [ListItemDataUi.leadingContentData].
  * - **Main Content:** Can be text or an image specified by [ListItemDataUi.mainContentData].
  * - **Supporting Text:** Provides additional information below the main content, specified by [ListItemDataUi.supportingText].
  * - **Trailing Content:** Can be a checkbox or an icon specified by [ListItemDataUi.trailingContentData].
@@ -266,6 +273,11 @@ internal fun ListItem(
                     is ListItemLeadingContentDataUi.UserImage -> ImageOrPlaceholder(
                         modifier = leadingContentModifier,
                         base64Image = safeLeadingContentData.userBase64Image,
+                    )
+
+                    is ListItemLeadingContentDataUi.Step -> StepBadge(
+                        modifier = leadingContentModifier,
+                        stepBadgeData = safeLeadingContentData.stepBadgeData,
                     )
                 }
             }

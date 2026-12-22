@@ -39,9 +39,10 @@ internal sealed interface HomeViewModelContract {
 
         val screenTitle: String = "",
         val mainButtonData: ListItemDataUi? = null,
+        val scanStepData: ListItemDataUi? = null,
 
         val requestedDocs: List<RequestedDocumentUi> = emptyList(),
-        val isStickyButtonEnabled: Boolean = false,
+        val isScanStepEnabled: Boolean = false,
     ) : UiState
 
     sealed interface Event : UiEvent {
@@ -51,9 +52,9 @@ internal sealed interface HomeViewModelContract {
 
         data object DismissError : Event
         data object OnBackClicked : Event
-        data object OnStickyButtonClicked : Event
         data object OnMenuClick : Event
         data object OnTapToCreateRequest : Event
+        data object OnTapToScanQrCode : Event
     }
 
     sealed interface Effect : UiEffect {
@@ -93,7 +94,7 @@ internal class HomeViewModel(
                 closeApp()
             }
 
-            is Event.OnStickyButtonClicked -> {
+            is Event.OnTapToScanQrCode -> {
                 setEffect {
                     Effect.Navigation.SaveDocsToBackstackAndGoTo(
                         screen = NavItem.QrScan,
@@ -131,10 +132,12 @@ internal class HomeViewModel(
             val baseButtonData = uiState.value.mainButtonData ?: run {
                 val title = interactor.getScreenTitle()
                 val buttonData = interactor.getDefaultMainButtonData()
+                val scanStepData = interactor.getScanStepData(hasRequestedDocs = false)
                 setState {
                     copy(
                         screenTitle = title,
                         mainButtonData = buttonData,
+                        scanStepData = scanStepData,
                         isLoading = false
                     )
                 }
@@ -154,12 +157,14 @@ internal class HomeViewModel(
                 requestedDocs = docs,
                 existingMainButtonData = baseButtonData
             )
+            val updatedScanStep = interactor.getScanStepData(hasRequestedDocs = true)
 
             setState {
                 copy(
                     requestedDocs = docs,
-                    isStickyButtonEnabled = true,
+                    isScanStepEnabled = true,
                     mainButtonData = updatedButton,
+                    scanStepData = updatedScanStep,
                     isLoading = false
                 )
             }

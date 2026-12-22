@@ -30,6 +30,7 @@ import eudiverifier.verifierapp.generated.resources.content_description_logo_pla
 import eudiverifier.verifierapp.generated.resources.content_description_logo_text_icon
 import eudiverifier.verifierapp.generated.resources.content_description_menu_icon
 import eudiverifier.verifierapp.generated.resources.content_description_more_vert_icon
+import eudiverifier.verifierapp.generated.resources.content_description_qr_scanner_icon
 import eudiverifier.verifierapp.generated.resources.content_description_search_icon
 import eudiverifier.verifierapp.generated.resources.content_description_settings_icon
 import eudiverifier.verifierapp.generated.resources.content_description_user_icon
@@ -45,6 +46,7 @@ import eudiverifier.verifierapp.generated.resources.ic_logo_full
 import eudiverifier.verifierapp.generated.resources.ic_logo_plain
 import eudiverifier.verifierapp.generated.resources.ic_logo_text
 import eudiverifier.verifierapp.generated.resources.ic_menu
+import eudiverifier.verifierapp.generated.resources.ic_qr_scanner
 import eudiverifier.verifierapp.generated.resources.ic_search
 import eudiverifier.verifierapp.generated.resources.ic_settings
 import eudiverifier.verifierapp.generated.resources.ic_user
@@ -108,6 +110,11 @@ internal object AppIcons {
     val Search: IconDataUi = IconDataUi(
         resourceId = Res.drawable.ic_search,
         contentDescriptionId = Res.string.content_description_search_icon,
+    )
+
+    val QrScanner: IconDataUi = IconDataUi(
+        resourceId = Res.drawable.ic_qr_scanner,
+        contentDescriptionId = Res.string.content_description_qr_scanner_icon,
     )
 
     val Check: IconDataUi = IconDataUi(
