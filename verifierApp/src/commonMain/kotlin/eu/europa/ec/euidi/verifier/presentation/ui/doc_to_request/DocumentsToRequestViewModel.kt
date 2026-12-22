@@ -74,6 +74,10 @@ internal class DocumentsToRequestViewModel(
     override fun handleEvent(event: DocToRequestContract.Event) {
         when (event) {
             is DocToRequestContract.Event.Init -> {
+                if (event.requestedDocs == null && uiState.value.allSupportedDocuments.isNotEmpty()) {
+                    return
+                }
+
                 viewModelScope.launch {
                     val allSupportedDocuments = uiState.value.allSupportedDocuments.ifEmpty {
                         interactor.getSupportedDocuments()

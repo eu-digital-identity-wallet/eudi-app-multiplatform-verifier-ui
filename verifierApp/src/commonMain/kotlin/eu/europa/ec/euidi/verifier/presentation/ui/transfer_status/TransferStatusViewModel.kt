@@ -16,6 +16,7 @@
 
 package eu.europa.ec.euidi.verifier.presentation.ui.transfer_status
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -29,6 +30,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.content.ContentErrorCo
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_error_disconnected
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_connected
@@ -87,13 +89,21 @@ internal sealed interface TransferStatusViewModelContract {
 internal class TransferStatusViewModel(
     private val transferStatusInteractor: TransferStatusInteractor,
     private val resourceProvider: ResourceProvider,
-    private val qrCode: String
+    private val qrCode: String,
+    private val savedStateHandle: SavedStateHandle
 ) : MviViewModel<TransferStatusViewModelContract.Event, TransferStatusViewModelContract.State, TransferStatusViewModelContract.Effect>() {
 
     private var transferJob: Job? = null
 
+    /**
+     * Whether Android ended the app after this transfer had started. The wallet has closed the
+     * connection since then, and the QR code served that transfer only.
+     */
+    private val wasTransferInterrupted: Boolean =
+        savedStateHandle[Constants.SAVED_STATE_ENGAGEMENT_STARTED] ?: false
+
     override fun createInitialState(): TransferStatusViewModelContract.State =
-        TransferStatusViewModelContract.State()
+        TransferStatusViewModelContract.State(engagementStarted = wasTransferInterrupted)
 
     override fun handleEvent(event: TransferStatusViewModelContract.Event) {
         when (event) {
@@ -168,6 +178,9 @@ internal class TransferStatusViewModel(
                     isLoading = false,
                 )
             }
+            if (wasTransferInterrupted) {
+                showDisconnectedError()
+            }
         }
     }
 
@@ -177,22 +190,18 @@ internal class TransferStatusViewModel(
      */
     private suspend fun stopProximity() {
         transferJob?.cancel()
+        setEngagementStarted(false)
         setState {
-            copy(
-                engagementStarted = false,
-                isLoading = false
-            )
+            copy(isLoading = false)
         }
         transferStatusInteractor.stopConnection()
     }
 
     private fun startProximity() {
         viewModelScope.launch {
+            setEngagementStarted(true)
             setState {
-                copy(
-                    engagementStarted = true,
-                    isLoading = true
-                )
+                copy(isLoading = true)
             }
 
             transferStatusInteractor.prepareConnection()
@@ -210,6 +219,13 @@ internal class TransferStatusViewModel(
         }
     }
 
+    private fun setEngagementStarted(started: Boolean) {
+        savedStateHandle[Constants.SAVED_STATE_ENGAGEMENT_STARTED] = started
+        setState {
+            copy(engagementStarted = started)
+        }
+    }
+
     private suspend fun handleStatus(status: TransferStatus) {
         setState {
             copy(
@@ -223,11 +239,7 @@ internal class TransferStatusViewModel(
             }
 
             is TransferStatus.Disconnected -> {
-                showError(
-                    message = resourceProvider.getSharedString(
-                        Res.string.transfer_status_screen_error_disconnected
-                    )
-                )
+                showDisconnectedError()
             }
 
             is TransferStatus.OnResponseReceived -> {
@@ -249,6 +261,14 @@ internal class TransferStatusViewModel(
                 receivedDocuments = transformedDocuments,
             )
         }
+    }
+
+    private fun showDisconnectedError() {
+        showError(
+            message = resourceProvider.getSharedString(
+                Res.string.transfer_status_screen_error_disconnected
+            )
+        )
     }
 
     /**

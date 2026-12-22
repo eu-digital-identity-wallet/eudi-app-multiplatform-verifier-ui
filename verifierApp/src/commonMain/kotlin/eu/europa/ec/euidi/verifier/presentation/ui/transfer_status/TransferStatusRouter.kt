@@ -30,7 +30,8 @@ internal fun NavGraphBuilder.transferStatusScreen(navController: NavController) 
             viewModel = koinViewModel(
                 parameters = {
                     parametersOf(
-                        it.savedStateHandle.get<String>(key = "qrCode").orEmpty()
+                        it.savedStateHandle.get<String>(key = "qrCode").orEmpty(),
+                        it.savedStateHandle
                     )
                 }
             )

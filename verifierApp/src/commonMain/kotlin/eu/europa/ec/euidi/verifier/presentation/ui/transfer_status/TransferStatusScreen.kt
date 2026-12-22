@@ -62,7 +62,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.loader.LoadingIndicato
 import eu.europa.ec.euidi.verifier.presentation.component.preview.PreviewTheme
 import eu.europa.ec.euidi.verifier.presentation.component.preview.ThemeModePreviews
 import eu.europa.ec.euidi.verifier.presentation.component.utils.LifecycleEffect
-import eu.europa.ec.euidi.verifier.presentation.component.utils.OneTimeLaunchedEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.OncePerViewModelEffect
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SIZE_SMALL
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_SMALL
@@ -140,7 +140,7 @@ internal fun TransferStatusScreen(
             )
         }
 
-        OneTimeLaunchedEffect {
+        OncePerViewModelEffect(viewModel) {
             val requestedDocs = navController.getFromPreviousBackStack<RequestedDocsHolder>(
                 key = Constants.REQUESTED_DOCUMENTS
             )

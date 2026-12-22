@@ -21,4 +21,5 @@ internal object Constants {
     const val RECEIVED_DOCUMENTS = "receivedDocuments"
     const val SAVED_STATE_REQUESTED_DOCUMENT = "savedStateRequestedDocument"
     const val SAVED_STATE_REQUESTED_DOCUMENTS = "savedStateRequestedDocuments"
+    const val SAVED_STATE_ENGAGEMENT_STARTED = "savedStateEngagementStarted"
 }

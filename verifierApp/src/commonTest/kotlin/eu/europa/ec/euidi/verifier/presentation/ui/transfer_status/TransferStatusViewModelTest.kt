@@ -16,6 +16,7 @@
 
 package eu.europa.ec.euidi.verifier.presentation.ui.transfer_status
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
@@ -37,6 +38,7 @@ import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatu
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Event
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.transfer_status_screen_error_disconnected
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_error
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +71,8 @@ class TransferStatusViewModelTest : MviViewModelTest() {
     private fun viewModel(
         interactor: TransferStatusInteractor = transferInteractor(),
         resourceProvider: ResourceProvider = resourceProvider(),
-    ) = TransferStatusViewModel(interactor, resourceProvider, qrCode)
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ) = TransferStatusViewModel(interactor, resourceProvider, qrCode, savedStateHandle)
 
     private fun failedTransferViewModel(): TransferStatusViewModel = viewModel(
         interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Error("boom")))
@@ -400,6 +403,66 @@ class TransferStatusViewModelTest : MviViewModelTest() {
                 expectNoEvents()
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    /**
+     * Android restores the screen with a new view model and the saved state of the old one.
+     */
+    @Test
+    fun `Given a transfer that the end of the process interrupted When the screen is restored Then an error is shown and no new transfer starts`() =
+        runTest(testDispatcher) {
+            // Given
+            val savedStateHandle = SavedStateHandle()
+            viewModel(savedStateHandle = savedStateHandle).setEvent(Event.StartProximity)
+            val interactor = transferInteractor()
+            val restored = viewModel(interactor = interactor, savedStateHandle = savedStateHandle)
+
+            restored.effect.test {
+                // When
+                restored.setEvent(Event.PermissionReceived(denied = false))
+                restored.setEvent(Event.Init(docs = docs))
+
+                // Then
+                assertEquals(
+                    Res.string.transfer_status_screen_error_disconnected.key,
+                    restored.uiState.value.error?.errorSubTitle
+                )
+                expectNoEvents()
+
+                // When
+                restored.uiState.value.error?.onRetry?.invoke()
+
+                // Then
+                assertEquals(
+                    Effect.Navigation.NavigateToQrScanScreen(RequestedDocsHolder(items = docs)),
+                    awaitItem()
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+            verifySuspend(exactly(0)) { interactor.startEngagement(any()) }
+        }
+
+    @Test
+    fun `Given a transfer that was stopped When the screen is restored Then no error is shown and a transfer can start`() =
+        runTest(testDispatcher) {
+            // Given
+            val savedStateHandle = SavedStateHandle()
+            viewModel(savedStateHandle = savedStateHandle).apply {
+                setEvent(Event.StartProximity)
+                setEvent(Event.StopProximity)
+            }
+            val restored = viewModel(savedStateHandle = savedStateHandle)
+
+            restored.effect.test {
+                // When
+                restored.setEvent(Event.Init(docs = docs))
+                restored.setEvent(Event.PermissionReceived(denied = false))
+
+                // Then
+                assertEquals(Effect.PermissionsGranted, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertNull(restored.uiState.value.error)
         }
 
     @Test
