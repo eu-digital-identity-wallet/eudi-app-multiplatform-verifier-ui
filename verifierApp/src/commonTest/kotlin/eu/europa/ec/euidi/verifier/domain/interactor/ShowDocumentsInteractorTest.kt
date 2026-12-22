@@ -24,6 +24,7 @@ import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
+import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentValidityUi
@@ -93,7 +94,7 @@ class ShowDocumentsInteractorTest {
 
     /**
      * One UI claim per claim entry, with an id provided by the uuid provider.
-     * 4 boolean validity items + 3 non-null string validity items.
+     * 5 boolean validity items + the revocation status + 3 non-null string validity items.
      */
     @Test
     fun `Given an interactor and a received document When it is transformed Then one DocumentUi with its claim and validity items is returned`() =
@@ -111,6 +112,8 @@ class ShowDocumentsInteractorTest {
                     isDeviceSignatureValid = true,
                     isIssuerSignatureValid = false,
                     isDataIntegrityIntact = true,
+                    isWithinValidityPeriod = true,
+                    revocationStatus = RevocationStatusDomain.VALID,
                     signed = "2025-01-01",
                     validFrom = "2025-01-02",
                     validUntil = "2025-12-31",
@@ -134,7 +137,7 @@ class ShowDocumentsInteractorTest {
             assertTrue(claimMain is ListItemMainContentDataUi.Text)
             assertEquals("John", claimMain.text)
 
-            assertEquals(7, documentUi.validityInfo.size)
+            assertEquals(9, documentUi.validityInfo.size)
         }
 
     //endregion

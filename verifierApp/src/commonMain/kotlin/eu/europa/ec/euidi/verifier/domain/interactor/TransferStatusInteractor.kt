@@ -92,7 +92,8 @@ internal class TransferStatusInteractorImpl(
     override suspend fun prepareConnection() {
         transferController.initializeVerifier(
             certificates = configProvider.getCertificates(),
-            logger = configProvider.logger
+            logger = configProvider.logger,
+            revocationCheckTimeout = configProvider.revocationCheckTimeout
         )
         transferController.initializeTransferManager(
             bleCentralClientMode = getSettingsValue(PrefKey.BLE_CENTRAL_CLIENT, true),

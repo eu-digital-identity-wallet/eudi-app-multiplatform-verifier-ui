@@ -22,9 +22,11 @@ import eu.europa.ec.eudi.verifier.core.EudiVerifier
 import eu.europa.ec.eudi.verifier.core.EudiVerifierConfig
 import eu.europa.ec.eudi.verifier.core.request.DeviceRequest
 import eu.europa.ec.eudi.verifier.core.request.DocRequest
+import eu.europa.ec.eudi.verifier.core.statium.DocumentStatusResolver
 import eu.europa.ec.eudi.verifier.core.transfer.TransferConfig
 import eu.europa.ec.eudi.verifier.core.transfer.TransferEvent
 import eu.europa.ec.eudi.verifier.core.transfer.TransferManager
+import eu.europa.ec.euidi.verifier.core.extension.createDocumentStatusResolver
 import eu.europa.ec.euidi.verifier.core.extension.toReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
@@ -47,6 +49,7 @@ import java.io.ByteArrayInputStream
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 import eu.europa.ec.eudi.verifier.core.logging.Logger as CoreLogger
 
@@ -58,6 +61,7 @@ internal class AndroidTransferController(
 
     private var transferManager: TransferManager? = null
     private lateinit var eudiVerifier: EudiVerifier
+    private lateinit var documentStatusResolver: DocumentStatusResolver
     private var listener: TransferEvent.Listener? = null
     private var scope: CoroutineScope? = null
 
@@ -67,7 +71,11 @@ internal class AndroidTransferController(
     )
     private val statuses: SharedFlow<TransferStatus> = _statuses.asSharedFlow()
 
-    override fun initializeVerifier(certificates: List<String>, logger: Logger) {
+    override fun initializeVerifier(
+        certificates: List<String>,
+        logger: Logger,
+        revocationCheckTimeout: Duration
+    ) {
         if (::eudiVerifier.isInitialized.not()) {
 
             val config = EudiVerifierConfig {
@@ -89,6 +97,10 @@ internal class AndroidTransferController(
                     certificatesProvided = x509Certificates
                 )
             }
+
+            documentStatusResolver = eudiVerifier.trustManager.createDocumentStatusResolver(
+                revocationCheckTimeout = revocationCheckTimeout
+            )
         }
     }
 
@@ -168,14 +180,19 @@ internal class AndroidTransferController(
 
                             scope?.launch {
                                 try {
+                                    val now = Clock.System.now()
+
                                     val receivedDocs = event.response.toReceivedDocumentsDomain(
-                                        resourceProvider = resourceProvider
-                                    ) { document ->
-                                        eudiVerifier.isDocumentTrusted(
-                                            document = document,
-                                            atTime = Clock.System.now()
-                                        ).isTrusted
-                                    }
+                                        resourceProvider = resourceProvider,
+                                        atTime = now,
+                                        isDocumentTrusted = { document ->
+                                            eudiVerifier.isDocumentTrusted(
+                                                document = document,
+                                                atTime = now
+                                            ).isTrusted
+                                        },
+                                        resolveStatus = documentStatusResolver::resolveStatus
+                                    )
 
                                     tryEmit(
                                         TransferStatus.OnResponseReceived(

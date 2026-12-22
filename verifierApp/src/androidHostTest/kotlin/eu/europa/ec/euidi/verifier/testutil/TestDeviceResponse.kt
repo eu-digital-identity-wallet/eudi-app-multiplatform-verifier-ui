@@ -21,9 +21,12 @@ import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import org.multipaz.asn1.ASN1Integer
 import org.multipaz.cbor.Bstr
 import org.multipaz.cbor.Cbor
+import org.multipaz.cbor.CborMap
 import org.multipaz.cbor.DataItem
 import org.multipaz.cbor.Tagged
 import org.multipaz.cbor.Tstr
+import org.multipaz.cbor.buildCborMap
+import org.multipaz.cbor.putCborMap
 import org.multipaz.cbor.toDataItem
 import org.multipaz.cose.Cose
 import org.multipaz.cose.CoseNumberLabel
@@ -59,6 +62,8 @@ private const val ALTERED_VALUE = "altered"
  * signed it.
  * @property hasValidDeviceSignature Whether the device signed the session of the response, and not
  * another one.
+ * @property statusListUri The status list with the revocation status of the document, which is the
+ * first one in it.
  */
 internal data class TestDocument(
     val docType: String = AttestationType.Pid.docType,
@@ -68,6 +73,7 @@ internal data class TestDocument(
     val alteredClaim: String? = null,
     val hasValidIssuerSignature: Boolean = true,
     val hasValidDeviceSignature: Boolean = true,
+    val statusListUri: String? = null,
     val signed: Instant = Instant.parse("2026-01-01T00:00:00Z"),
     val validFrom: Instant = Instant.parse("2026-01-02T00:00:00Z"),
     val validUntil: Instant = Instant.parse("2027-01-01T00:00:00Z"),
@@ -117,7 +123,7 @@ private suspend fun TestDocument.encode(sessionTranscript: ByteArray): ByteArray
 
     return DocumentGenerator(
         docType = docType,
-        encodedIssuerAuth = signAsIssuer(mobileSecurityObject),
+        encodedIssuerAuth = signAsIssuer(mobileSecurityObject.withStatusList(statusListUri)),
         encodedSessionTranscript = if (hasValidDeviceSignature) {
             sessionTranscript
         } else {
@@ -132,6 +138,22 @@ private suspend fun TestDocument.encode(sessionTranscript: ByteArray): ByteArray
             keyUnlockData = null
         )
     }.generate()
+}
+
+private fun ByteArray.withStatusList(uri: String?): ByteArray {
+    if (uri == null) return this
+
+    val statusList = buildCborMap {
+        putCborMap("status_list") {
+            put("idx", 0)
+            put("uri", uri)
+        }
+    }
+    return Cbor.encode(
+        CborMap(
+            items = (Cbor.decode(this).asMap + (Tstr("status") to statusList)).toMutableMap()
+        )
+    )
 }
 
 private fun TestDocument.signAsIssuer(mobileSecurityObject: ByteArray): ByteArray {

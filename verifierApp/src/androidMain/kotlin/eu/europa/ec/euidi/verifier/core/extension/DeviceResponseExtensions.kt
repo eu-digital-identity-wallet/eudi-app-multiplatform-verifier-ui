@@ -16,15 +16,18 @@
 
 package eu.europa.ec.euidi.verifier.core.extension
 
+import eu.europa.ec.eudi.statium.Status
 import eu.europa.ec.eudi.verifier.core.response.DeviceResponse
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentsDomain
+import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.multipaz.mdoc.response.DeviceResponseParser
+import kotlin.time.Instant
 
 /**
  * Maps the wallet's response to the documents that the app shows.
@@ -33,16 +36,23 @@ import org.multipaz.mdoc.response.DeviceResponseParser
  * claims and its checks by position. The library lists all three in the same order.
  *
  * @param resourceProvider Provides the texts for the values of the claims.
+ * @param atTime The time at which the validity period of the documents is checked.
  * @param isDocumentTrusted Tells whether the issuer of the given document is trusted.
+ * @param resolveStatus Reads the status of every document from the status list of its issuer.
  */
 internal suspend fun DeviceResponse.toReceivedDocumentsDomain(
     resourceProvider: ResourceProvider,
-    isDocumentTrusted: suspend (document: DeviceResponseParser.Document) -> Boolean
+    atTime: Instant,
+    isDocumentTrusted: suspend (document: DeviceResponseParser.Document) -> Boolean,
+    resolveStatus: suspend (response: DeviceResponse) -> List<Result<Status>>
 ): ReceivedDocumentsDomain = coroutineScope {
+    val revocationStatuses = async { getRevocationStatuses(resolveStatus) }
+
     val receivedDocuments = deviceResponse.documents
         .mapIndexed { index, document ->
             async {
                 val validity = documentsValidity[index]
+                val msoValidity = validity.msoValidity
 
                 ReceivedDocumentDomain(
                     isTrusted = isDocumentTrusted(document),
@@ -52,9 +62,12 @@ internal suspend fun DeviceResponse.toReceivedDocumentsDomain(
                         isDeviceSignatureValid = validity.isDeviceSignatureValid,
                         isIssuerSignatureValid = validity.isIssuerSignatureValid,
                         isDataIntegrityIntact = validity.isDataIntegrityIntact,
-                        signed = validity.msoValidity.signed,
-                        validFrom = validity.msoValidity.validFrom,
-                        validUntil = validity.msoValidity.validUntil,
+                        isWithinValidityPeriod =
+                            atTime in msoValidity.validFrom..msoValidity.validUntil,
+                        revocationStatus = revocationStatuses.await()[index],
+                        signed = msoValidity.signed,
+                        validFrom = msoValidity.validFrom,
+                        validUntil = msoValidity.validUntil,
                     )
                 )
             }
@@ -62,4 +75,25 @@ internal suspend fun DeviceResponse.toReceivedDocumentsDomain(
         .awaitAll()
 
     ReceivedDocumentsDomain(documents = receivedDocuments)
+}
+
+/**
+ * Returns the revocation status of every document, in the order of the documents.
+ *
+ * The check needs the network. A document whose check fails is still shown, with the status
+ * [RevocationStatusDomain.NOT_KNOWN].
+ */
+private suspend fun DeviceResponse.getRevocationStatuses(
+    resolveStatus: suspend (response: DeviceResponse) -> List<Result<Status>>
+): List<RevocationStatusDomain> {
+    val statuses = runCatching { resolveStatus(this) }.getOrDefault(emptyList())
+
+    return deviceResponse.documents.indices.map { index ->
+        when (statuses.getOrNull(index)?.getOrNull()) {
+            Status.Valid -> RevocationStatusDomain.VALID
+            Status.Invalid -> RevocationStatusDomain.REVOKED
+            Status.Suspended -> RevocationStatusDomain.SUSPENDED
+            else -> RevocationStatusDomain.NOT_KNOWN
+        }
+    }
 }

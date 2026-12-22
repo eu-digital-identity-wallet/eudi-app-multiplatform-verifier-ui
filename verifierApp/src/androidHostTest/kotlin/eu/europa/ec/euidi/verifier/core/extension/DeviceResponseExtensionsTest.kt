@@ -17,15 +17,19 @@
 package eu.europa.ec.euidi.verifier.core.extension
 
 import dev.mokkery.mock
+import eu.europa.ec.eudi.statium.Status
+import eu.europa.ec.eudi.verifier.core.response.DeviceResponse
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
+import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.testutil.TestDocument
 import eu.europa.ec.euidi.verifier.testutil.deviceResponse
 import kotlinx.coroutines.test.runTest
 import org.multipaz.cbor.Tstr
+import org.multipaz.mdoc.response.DeviceResponseParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,6 +48,17 @@ class DeviceResponseExtensionsTest {
         )
     )
 
+    private suspend fun DeviceResponse.toReceivedDocuments(
+        atTime: Instant = Instant.parse("2026-06-01T00:00:00Z"),
+        isDocumentTrusted: suspend (DeviceResponseParser.Document) -> Boolean = { true },
+        resolveStatus: suspend (DeviceResponse) -> List<Result<Status>> = { emptyList() }
+    ): List<ReceivedDocumentDomain> = toReceivedDocumentsDomain(
+        resourceProvider = resourceProvider,
+        atTime = atTime,
+        isDocumentTrusted = isDocumentTrusted,
+        resolveStatus = resolveStatus
+    ).documents
+
     //region toReceivedDocumentsDomain
 
     @Test
@@ -53,7 +68,9 @@ class DeviceResponseExtensionsTest {
             val response = deviceResponse(pid)
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }
+            val result = response.toReceivedDocuments(
+                resolveStatus = { listOf(Result.success(Status.Valid)) }
+            )
 
             // Then
             assertEquals(
@@ -66,13 +83,15 @@ class DeviceResponseExtensionsTest {
                             isDeviceSignatureValid = true,
                             isIssuerSignatureValid = true,
                             isDataIntegrityIntact = true,
+                            isWithinValidityPeriod = true,
+                            revocationStatus = RevocationStatusDomain.VALID,
                             signed = Instant.parse("2026-01-01T00:00:00Z"),
                             validFrom = Instant.parse("2026-01-02T00:00:00Z"),
                             validUntil = Instant.parse("2027-01-01T00:00:00Z"),
                         )
                     )
                 ),
-                result.documents
+                result
             )
         }
 
@@ -83,10 +102,10 @@ class DeviceResponseExtensionsTest {
             val response = deviceResponse(pid.copy(alteredClaim = "given_name"))
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }
+            val result = response.toReceivedDocuments()
 
             // Then
-            val validity = result.documents.single().validity
+            val validity = result.single().validity
             assertEquals(false, validity.isDataIntegrityIntact)
             assertEquals(true, validity.isDeviceSignatureValid)
             assertEquals(true, validity.isIssuerSignatureValid)
@@ -102,7 +121,7 @@ class DeviceResponseExtensionsTest {
             )
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }.documents
+            val result = response.toReceivedDocuments()
 
             // Then
             assertEquals(
@@ -126,16 +145,16 @@ class DeviceResponseExtensionsTest {
             val response = deviceResponse(pid, pid.copy(alteredClaim = "given_name"))
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }
+            val result = response.toReceivedDocuments()
 
             // Then
             assertEquals(
                 listOf<Boolean?>(true, false),
-                result.documents.map { it.validity.isDataIntegrityIntact }
+                result.map { it.validity.isDataIntegrityIntact }
             )
             assertEquals(
                 listOf("John", "altered"),
-                result.documents.map { it.claims.getValue(ClaimItem("given_name")) }
+                result.map { it.claims.getValue(ClaimItem("given_name")) }
             )
         }
 
@@ -146,9 +165,11 @@ class DeviceResponseExtensionsTest {
             val response = deviceResponse(pid, mdl)
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { document ->
-                document.docType == AttestationType.Mdl.docType
-            }
+            val result = response.toReceivedDocuments(
+                isDocumentTrusted = { document ->
+                    document.docType == AttestationType.Mdl.docType
+                }
+            )
 
             // Then
             assertEquals(
@@ -156,7 +177,7 @@ class DeviceResponseExtensionsTest {
                     AttestationType.Pid.docType to false,
                     AttestationType.Mdl.docType to true,
                 ),
-                result.documents.map { it.docType to it.isTrusted }
+                result.map { it.docType to it.isTrusted }
             )
         }
 
@@ -167,10 +188,82 @@ class DeviceResponseExtensionsTest {
             val response = deviceResponse()
 
             // When
-            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }
+            val result = response.toReceivedDocuments()
 
             // Then
-            assertTrue(result.documents.isEmpty())
+            assertTrue(result.isEmpty())
+        }
+
+    /**
+     * The document of the test is valid from 2 January 2026 until 1 January 2027, both included.
+     */
+    @Test
+    fun `Given times around the validity period of a document When its response is mapped Then only the times inside it and at its ends are within the period`() =
+        runTest {
+            // Given
+            val response = deviceResponse(pid)
+            val times = listOf(
+                "2026-01-01T23:59:59Z",
+                "2026-01-02T00:00:00Z",
+                "2027-01-01T00:00:00Z",
+                "2027-01-01T00:00:01Z",
+            )
+
+            // When
+            val results = times.map { time ->
+                response.toReceivedDocuments(atTime = Instant.parse(time))
+                    .single().validity.isWithinValidityPeriod
+            }
+
+            // Then
+            assertEquals(listOf(false, true, true, false), results)
+        }
+
+    @Test
+    fun `Given documents with different statuses When their response is mapped Then each document has its own revocation status`() =
+        runTest {
+            // Given
+            val statuses = listOf(
+                Result.success(Status.Valid),
+                Result.success(Status.Invalid),
+                Result.success(Status.Suspended),
+                Result.success(Status(value = 0x03u)),
+                Result.failure(IllegalArgumentException("no status list")),
+            )
+            val response = deviceResponse(*Array(statuses.size) { pid })
+
+            // When
+            val result = response.toReceivedDocuments(resolveStatus = { statuses })
+
+            // Then
+            assertEquals(
+                listOf(
+                    RevocationStatusDomain.VALID,
+                    RevocationStatusDomain.REVOKED,
+                    RevocationStatusDomain.SUSPENDED,
+                    RevocationStatusDomain.NOT_KNOWN,
+                    RevocationStatusDomain.NOT_KNOWN,
+                ),
+                result.map { it.validity.revocationStatus }
+            )
+        }
+
+    @Test
+    fun `Given a status check that throws When the response is mapped Then the document is returned and its revocation status is not known`() =
+        runTest {
+            // Given
+            val response = deviceResponse(pid)
+
+            // When
+            val result = response.toReceivedDocuments(
+                resolveStatus = { throw IllegalStateException("no network") }
+            )
+
+            // Then
+            assertEquals(
+                RevocationStatusDomain.NOT_KNOWN,
+                result.single().validity.revocationStatus
+            )
         }
 
     //endregion

@@ -20,10 +20,15 @@ import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Duration
 
 internal interface TransferController {
 
-    fun initializeVerifier(certificates: List<String>, logger: Logger)
+    fun initializeVerifier(
+        certificates: List<String>,
+        logger: Logger,
+        revocationCheckTimeout: Duration
+    )
 
     fun initializeTransferManager(
         bleCentralClientMode: Boolean,

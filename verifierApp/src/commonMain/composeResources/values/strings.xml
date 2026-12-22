@@ -109,6 +109,12 @@
     <string name="show_documents_screen_item_is_data_integrity_intact">Is data integrity intact?</string>
     <string name="show_documents_screen_item_is_device_signature_valid">Is device signature valid?</string>
     <string name="show_documents_screen_item_is_issuer_signature_valid">Is issuer signature valid?</string>
+    <string name="show_documents_screen_item_is_within_validity_period">Is document within its validity period?</string>
+    <string name="show_documents_screen_item_revocation_status">Revocation status</string>
+    <string name="show_documents_screen_item_revocation_status_valid">Valid</string>
+    <string name="show_documents_screen_item_revocation_status_revoked">Revoked</string>
+    <string name="show_documents_screen_item_revocation_status_suspended">Suspended</string>
+    <string name="show_documents_screen_item_revocation_status_not_known">Not known</string>
     <string name="show_documents_screen_item_signed">Signed</string>
     <string name="show_documents_screen_item_valid_from">Valid from</string>
     <string name="show_documents_screen_item_valid_until">Valid until</string>

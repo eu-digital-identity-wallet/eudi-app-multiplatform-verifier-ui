@@ -26,6 +26,8 @@ import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.domain.config.model.SupportedDocuments
 import eudiverifier.verifierapp.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 internal interface ConfigProvider {
 
@@ -38,6 +40,12 @@ internal interface ConfigProvider {
     val supportedDocuments: SupportedDocuments
 
     val logger: Logger
+
+    /**
+     * How long the app waits for each status list. A document whose list does not answer in time is
+     * shown with the revocation status "Not known".
+     */
+    val revocationCheckTimeout: Duration
 
     fun getDocumentModes(attestationType: AttestationType): List<DocumentMode>
 
@@ -60,6 +68,8 @@ internal class ConfigProviderImpl(private val platformController: PlatformContro
 
     override val appVersion: String
         get() = "${platformController.appVersion}-${flavorType.name}"
+
+    override val revocationCheckTimeout: Duration = 5.seconds
 
     override fun getDocumentModes(attestationType: AttestationType): List<DocumentMode> {
         return when (attestationType) {

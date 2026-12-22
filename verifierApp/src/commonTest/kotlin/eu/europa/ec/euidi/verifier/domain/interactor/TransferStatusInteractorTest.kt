@@ -51,6 +51,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
@@ -214,7 +215,8 @@ class TransferStatusInteractorTest {
             verify(exactly(1)) {
                 transferController.initializeVerifier(
                     listOf("CERT_A", "CERT_B"),
-                    Logger.LEVEL_DEBUG
+                    Logger.LEVEL_DEBUG,
+                    5.seconds
                 )
             }
             verify(exactly(1)) {
@@ -382,6 +384,7 @@ class TransferStatusInteractorTest {
         val configProvider = mock<ConfigProvider>()
         everySuspend { configProvider.getCertificates() } returns certificates
         every { configProvider.logger } returns logger
+        every { configProvider.revocationCheckTimeout } returns 5.seconds
         return configProvider
     }
 
