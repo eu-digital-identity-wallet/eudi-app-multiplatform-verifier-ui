@@ -43,14 +43,12 @@ import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.content.ContentScreen
 import eu.europa.ec.euidi.verifier.presentation.component.content.ScreenNavigateAction
 import eu.europa.ec.euidi.verifier.presentation.component.utils.LifecycleEffect
-import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_EXTRA_LARGE
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_SMALL
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.ButtonType
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomConfig
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomType
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapIconButton
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapImage
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapListItem
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.rememberButtonConfig
@@ -62,7 +60,6 @@ import eu.europa.ec.euidi.verifier.presentation.ui.home.HomeViewModelContract.Ev
 import eu.europa.ec.euidi.verifier.presentation.ui.home.HomeViewModelContract.State
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
-import eudiverifier.verifierapp.generated.resources.home_screen_nfc_title
 import eudiverifier.verifierapp.generated.resources.home_screen_sticky_bottom_text
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
@@ -249,11 +246,6 @@ private fun MainSection(
             modifier = Modifier.fillMaxWidth(),
             onClick = onTapToCreateRequest,
         )
-        NfcSection(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(SPACING_EXTRA_LARGE.dp)
-        )
     }
 }
 
@@ -269,28 +261,4 @@ private fun MainButton(
         onItemClick = { onClick() },
         mainContentVerticalPadding = SPACING_MEDIUM.dp
     )
-}
-
-@Composable
-private fun NfcSection(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(
-            space = SPACING_SMALL.dp,
-            alignment = Alignment.CenterVertically
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = stringResource(Res.string.home_screen_nfc_title),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        WrapImage(
-            modifier = Modifier.padding(SPACING_MEDIUM.dp),
-            iconData = AppIcons.Nfc
-        )
-    }
 }

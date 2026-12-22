@@ -50,8 +50,6 @@ import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import dev.icerock.moko.permissions.compose.BindEffect
 import dev.icerock.moko.permissions.compose.PermissionsControllerFactory
 import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
-import dev.icerock.moko.permissions.location.COARSE_LOCATION
-import dev.icerock.moko.permissions.location.LOCATION
 import eu.europa.ec.euidi.verifier.core.extension.arePermissionsGranted
 import eu.europa.ec.euidi.verifier.core.extension.provideAll
 import eu.europa.ec.euidi.verifier.presentation.component.ErrorInfo
@@ -277,8 +275,6 @@ private fun Content(
                         add(Permission.BLUETOOTH_SCAN)
                         add(Permission.BLUETOOTH_CONNECT)
                         add(Permission.BLUETOOTH_ADVERTISE)
-                        add(Permission.COARSE_LOCATION)
-                        add(Permission.LOCATION)
                     }
 
                     if (permissionsController.arePermissionsGranted(*permissions.toTypedArray())) {

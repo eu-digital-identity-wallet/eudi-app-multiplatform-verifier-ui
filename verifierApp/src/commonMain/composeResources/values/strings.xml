@@ -39,7 +39,6 @@
     <string name="content_description_logo_full_icon">Full Logo icon</string>
     <string name="content_description_logo_plain_icon">Plain Logo icon</string>
     <string name="content_description_logo_text_icon">Text Logo icon</string>
-    <string name="content_description_nfc_icon">NFC</string>
     <string name="content_description_search_icon">Search</string>
     <string name="content_description_check_icon">Check</string>
     <string name="content_description_home_icon">Home</string>
@@ -53,7 +52,6 @@
     <string name="home_screen_sticky_bottom_text">Scan QR Code</string>
     <string name="home_screen_main_button_text_default">Tap to create request</string>
     <string name="home_screen_main_button_text_separator">; </string>
-    <string name="home_screen_nfc_title">NFC ready to tap</string>
 
     <!-- Menu -->
     <string name="menu_screen_title">Menu</string>

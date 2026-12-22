@@ -113,7 +113,6 @@ kotlin {
 
             implementation(libs.moko.permissions.compose)
             implementation(libs.moko.permissions.ble)
-            implementation(libs.moko.permissions.location)
         }
 
         commonTest.dependencies {
