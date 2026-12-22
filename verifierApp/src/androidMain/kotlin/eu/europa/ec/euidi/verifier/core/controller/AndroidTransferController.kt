@@ -25,21 +25,15 @@ import eu.europa.ec.eudi.verifier.core.request.DocRequest
 import eu.europa.ec.eudi.verifier.core.transfer.TransferConfig
 import eu.europa.ec.eudi.verifier.core.transfer.TransferEvent
 import eu.europa.ec.eudi.verifier.core.transfer.TransferManager
-import eu.europa.ec.euidi.verifier.core.extension.flattenedClaims
+import eu.europa.ec.euidi.verifier.core.extension.toReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
-import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
-import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
-import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -168,43 +162,18 @@ internal class AndroidTransferController(
 
                             scope?.launch {
                                 try {
-                                    val receivedDocuments = coroutineScope {
-                                        event.response.deviceResponse.documents
-                                            .zip(event.response.documentsClaims)
-                                            .map { (parserDoc, claimsDoc) ->
-                                                async {
-                                                    val trusted = eudiVerifier
-                                                        .isDocumentTrusted(
-                                                            document = parserDoc,
-                                                            atTime = Clock.System.now()
-                                                        ).isTrusted
-
-                                                    val validity = event.response.documentsValidity
-                                                        .find { it.docType == claimsDoc.docType }
-
-                                                    ReceivedDocumentDomain(
-                                                        isTrusted = trusted,
-                                                        docType = claimsDoc.docType,
-                                                        claims = claimsDoc.flattenedClaims(
-                                                            resourceProvider
-                                                        ),
-                                                        validity = DocumentValidityDomain(
-                                                            isDeviceSignatureValid = validity?.isDeviceSignatureValid,
-                                                            isIssuerSignatureValid = validity?.isIssuerSignatureValid,
-                                                            isDataIntegrityIntact = validity?.isDataIntegrityIntact,
-                                                            signed = validity?.msoValidity?.signed,
-                                                            validFrom = validity?.msoValidity?.validFrom,
-                                                            validUntil = validity?.msoValidity?.validUntil,
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                            .awaitAll()
+                                    val receivedDocs = event.response.toReceivedDocumentsDomain(
+                                        resourceProvider = resourceProvider
+                                    ) { document ->
+                                        eudiVerifier.isDocumentTrusted(
+                                            document = document,
+                                            atTime = Clock.System.now()
+                                        ).isTrusted
                                     }
 
                                     tryEmit(
                                         TransferStatus.OnResponseReceived(
-                                            receivedDocs = ReceivedDocumentsDomain(documents = receivedDocuments)
+                                            receivedDocs = receivedDocs
                                         )
                                     )
 

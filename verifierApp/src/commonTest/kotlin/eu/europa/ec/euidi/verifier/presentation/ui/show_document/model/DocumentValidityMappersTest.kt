@@ -24,6 +24,8 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
+import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
+import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -36,7 +38,11 @@ import kotlin.time.Instant
 class DocumentValidityMappersTest {
 
     private fun resourceProvider(): ResourceProvider = mock {
-        every { getSharedString(any()) } calls { (_: StringResource) -> "label" }
+        every { getSharedString(any()) } calls { (resource: StringResource) -> resource.key }
+    }
+
+    private fun List<ListItemDataUi>.toLabelsAndTexts(): List<Pair<String?, String>> = map { item ->
+        item.overlineText to (item.mainContentData as ListItemMainContentDataUi.Text).text
     }
 
     //region toUi
@@ -121,7 +127,16 @@ class DocumentValidityMappersTest {
         )
 
         // Then
-        assertEquals(5, items.size)
+        assertEquals(
+            listOf(
+                "show_documents_screen_item_is_data_integrity_intact" to "true",
+                "show_documents_screen_item_is_device_signature_valid" to "true",
+                "show_documents_screen_item_is_issuer_signature_valid" to "false",
+                "show_documents_screen_item_signed" to "10 Dec 2025",
+                "show_documents_screen_item_valid_until" to "31 Dec 2025",
+            ),
+            items.toLabelsAndTexts()
+        )
     }
 
     @Test
@@ -143,7 +158,14 @@ class DocumentValidityMappersTest {
         )
 
         // Then
-        assertEquals(3, items.size)
+        assertEquals(
+            listOf(
+                "show_documents_screen_item_is_data_integrity_intact" to "false",
+                "show_documents_screen_item_is_device_signature_valid" to "false",
+                "show_documents_screen_item_is_issuer_signature_valid" to "false",
+            ),
+            items.toLabelsAndTexts()
+        )
     }
 
     //endregion

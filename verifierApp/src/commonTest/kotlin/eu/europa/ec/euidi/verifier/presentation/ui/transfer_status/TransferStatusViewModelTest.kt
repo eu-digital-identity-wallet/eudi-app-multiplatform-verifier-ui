@@ -18,6 +18,7 @@ package eu.europa.ec.euidi.verifier.presentation.ui.transfer_status
 
 import app.cash.turbine.test
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -37,6 +38,7 @@ import eu.europa.ec.euidi.verifier.testutil.TestData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -55,7 +57,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
     }
 
     private fun resourceProvider(): ResourceProvider = mock {
-        every { getSharedString(any(), *any()) } returns "status"
+        every { getSharedString(any(), *any()) } calls { (resource: StringResource) -> resource.key }
     }
 
     private fun viewModel(
@@ -242,9 +244,44 @@ class TransferStatusViewModelTest : MviViewModelTest() {
 
             // Then
             assertTrue(viewModel.uiState.value.engagementStarted)
-            assertEquals("status", viewModel.uiState.value.connectionStatus)
+            assertEquals(
+                "transfer_status_screen_status_request_sent",
+                viewModel.uiState.value.connectionStatus
+            )
             verifySuspend(exactly(1)) { interactor.prepareConnection() }
             verify(exactly(1)) { interactor.startEngagement(qrCode) }
+        }
+
+    @Test
+    fun `Given a status that does not end the connection When it is reported Then its own text is shown`() =
+        runTest(testDispatcher) {
+            // Given
+            val statuses = listOf(
+                TransferStatus.Connected,
+                TransferStatus.Connecting,
+                TransferStatus.DeviceEngagementCompleted,
+                TransferStatus.RequestSent,
+            )
+
+            // When
+            val texts = statuses.map { status ->
+                val viewModel = viewModel(
+                    interactor = transferInteractor(statusFlow = flowOf(status))
+                )
+                viewModel.setEvent(Event.StartProximity)
+                viewModel.uiState.value.connectionStatus
+            }
+
+            // Then
+            assertEquals(
+                listOf<String?>(
+                    "transfer_status_screen_status_connected",
+                    "transfer_status_screen_status_connecting",
+                    "transfer_status_screen_status_device_engagement_completed",
+                    "transfer_status_screen_status_request_sent",
+                ),
+                texts
+            )
         }
 
     @Test
