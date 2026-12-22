@@ -35,16 +35,8 @@ import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsItemUi
 import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsTypeUi
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
 import eudiverifier.verifierapp.generated.resources.Res
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_description
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_options_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_category_general_title
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_description_selected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_description_unselected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_title
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_description_selected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_description_unselected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_description_selected
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_description_unselected
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_title
@@ -64,7 +56,6 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsInteractorTest {
@@ -107,12 +98,11 @@ class SettingsInteractorTest {
     //region getSettingsItemsUi
 
     /**
-     * Expects eight items: three headers, one general, two retrieval-option and two
-     * retrieval-method items. With nothing stored, the general switch is off and the
-     * retrieval-method switches are on; only the retrieval-methods header has a description.
+     * Expects five items: two headers, one general and two retrieval-option items. With nothing
+     * stored, every switch is off.
      */
     @Test
-    fun `Given an interactor with no stored values When the settings items are requested Then three sections are built with the defaults`() =
+    fun `Given an interactor with no stored values When the settings items are requested Then two sections are built with the defaults`() =
         runTest(StandardTestDispatcher()) {
             // Given
             val interactor = createInteractor(dataStoreController = dataStore())
@@ -121,11 +111,10 @@ class SettingsInteractorTest {
             val items = interactor.getSettingsItemsUi()
 
             // Then
-            assertEquals(8, items.size)
+            assertEquals(5, items.size)
 
             val generalHeader = items[0] as SettingsItemUi.CategoryHeader
             assertEquals("General", generalHeader.title)
-            assertNull(generalHeader.description)
 
             val retainItem = items[1] as SettingsItemUi.CategoryItem
             assertEquals(SettingsTypeUi.RetainData, retainItem.type)
@@ -143,7 +132,6 @@ class SettingsInteractorTest {
 
             val optionsHeader = items[2] as SettingsItemUi.CategoryHeader
             assertEquals("Retrieval options", optionsHeader.title)
-            assertNull(optionsHeader.description)
 
             val useL2CapItem = items[3] as SettingsItemUi.CategoryItem
             assertEquals(SettingsTypeUi.UseL2Cap, useL2CapItem.type)
@@ -152,28 +140,8 @@ class SettingsInteractorTest {
             val clearBleItem = items[4] as SettingsItemUi.CategoryItem
             assertEquals(SettingsTypeUi.ClearBleCache, clearBleItem.type)
             assertTrue(clearBleItem.isLastInSection)
-
-            val methodsHeader = items[5] as SettingsItemUi.CategoryHeader
-            assertEquals("Retrieval methods", methodsHeader.title)
-            assertEquals("Retrieval methods description", methodsHeader.description)
-
-            val centralItem = items[6] as SettingsItemUi.CategoryItem
-            assertEquals(SettingsTypeUi.BleCentralClient, centralItem.type)
-            assertTrue(
-                (centralItem.data.trailingContentData as ListItemTrailingContentDataUi.Switch)
-                    .switchData.isChecked
-            )
-            assertEquals("BLE central ON", centralItem.data.supportingText)
-            assertFalse(centralItem.isLastInSection)
-
-            val peripheralItem = items[7] as SettingsItemUi.CategoryItem
-            assertEquals(SettingsTypeUi.BlePeripheralServer, peripheralItem.type)
-            assertTrue(peripheralItem.isLastInSection)
         }
 
-    /**
-     * Stored false overrides the retrieval-method default of true.
-     */
     @Test
     fun `Given stored values When the settings items are requested Then the stored values and the selected descriptions are reflected`() =
         runTest(StandardTestDispatcher()) {
@@ -182,7 +150,7 @@ class SettingsInteractorTest {
                 dataStoreController = dataStore(
                     stored = mapOf(
                         PrefKey.RETAIN_DATA to true,
-                        PrefKey.BLE_CENTRAL_CLIENT to false,
+                        PrefKey.USE_L2CAP to true,
                     )
                 )
             )
@@ -198,12 +166,15 @@ class SettingsInteractorTest {
             )
             assertEquals("Retain data ON", retainItem.data.supportingText)
 
-            val centralItem = items[6] as SettingsItemUi.CategoryItem
-            assertFalse(
-                (centralItem.data.trailingContentData as ListItemTrailingContentDataUi.Switch)
+            val useL2CapItem = items[3] as SettingsItemUi.CategoryItem
+            assertTrue(
+                (useL2CapItem.data.trailingContentData as ListItemTrailingContentDataUi.Switch)
                     .switchData.isChecked
             )
-            assertEquals("BLE central OFF", centralItem.data.supportingText)
+            assertEquals("L2CAP ON", useL2CapItem.data.supportingText)
+
+            val clearBleItem = items[4] as SettingsItemUi.CategoryItem
+            assertEquals("Clear BLE OFF", clearBleItem.data.supportingText)
         }
 
     //endregion
@@ -224,63 +195,18 @@ class SettingsInteractorTest {
     }
 
     @Test
-    fun `Given a disabled retrieval method When it is toggled Then the enabled value is stored`() =
+    fun `Given an enabled preference When it is toggled Then it is stored as disabled`() =
         runTest(StandardTestDispatcher()) {
             // Given
-            val dataStoreController = dataStore(
-                stored = mapOf(PrefKey.BLE_CENTRAL_CLIENT to false)
-            )
+            val dataStoreController = dataStore(stored = mapOf(PrefKey.USE_L2CAP to true))
             val interactor = createInteractor(dataStoreController = dataStoreController)
 
             // When
-            interactor.togglePrefBoolean(PrefKey.BLE_CENTRAL_CLIENT)
+            interactor.togglePrefBoolean(PrefKey.USE_L2CAP)
 
             // Then
             verifySuspend(exactly(1)) {
-                dataStoreController.putBoolean(PrefKey.BLE_CENTRAL_CLIENT, true)
-            }
-        }
-
-    /**
-     * Attempting to disable the only active retrieval method must be a no-op.
-     */
-    @Test
-    fun `Given only one active retrieval method When it is toggled Then nothing is stored`() =
-        runTest(StandardTestDispatcher()) {
-            // Given
-            val dataStoreController = dataStore(
-                stored = mapOf(
-                    PrefKey.BLE_CENTRAL_CLIENT to true,
-                    PrefKey.BLE_PERIPHERAL_SERVER to false,
-                )
-            )
-            val interactor = createInteractor(dataStoreController = dataStoreController)
-
-            // When
-            interactor.togglePrefBoolean(PrefKey.BLE_CENTRAL_CLIENT)
-
-            // Then
-            verifySuspend(exactly(0)) { dataStoreController.putBoolean(any(), any()) }
-        }
-
-    @Test
-    fun `Given two active retrieval methods When one is toggled Then it is stored as disabled`() =
-        runTest(StandardTestDispatcher()) {
-            // Given
-            val dataStoreController = dataStore(
-                stored = mapOf(
-                    PrefKey.BLE_CENTRAL_CLIENT to true,
-                    PrefKey.BLE_PERIPHERAL_SERVER to true,
-                )
-            )
-            val interactor = createInteractor(dataStoreController = dataStoreController)
-
-            // When
-            interactor.togglePrefBoolean(PrefKey.BLE_CENTRAL_CLIENT)
-
-            // Then
-            verifySuspend(exactly(1)) {
-                dataStoreController.putBoolean(PrefKey.BLE_CENTRAL_CLIENT, false)
+                dataStoreController.putBoolean(PrefKey.USE_L2CAP, false)
             }
         }
 
@@ -289,7 +215,7 @@ class SettingsInteractorTest {
     //region Mocks
 
     /**
-     * Mocks the [DataStoreController]. The three pref-grouping lists mirror production so the
+     * Mocks the [DataStoreController]. The two pref-grouping lists mirror production so the
      * interactor classifies keys the same way. `getBoolean` returns the stored value or falls back
      * to the supplied default (matching the real implementation), and `putBoolean` is left to the
      * `autoUnit` mode so the writes can be verified per test.
@@ -300,9 +226,6 @@ class SettingsInteractorTest {
         every {
             dataStore.getRetrievalOptionsPrefs()
         } returns listOf(PrefKey.USE_L2CAP, PrefKey.CLEAR_BLE_CACHE)
-        every {
-            dataStore.getRetrievalMethodPrefs()
-        } returns listOf(PrefKey.BLE_CENTRAL_CLIENT, PrefKey.BLE_PERIPHERAL_SERVER)
         everySuspend {
             dataStore.getBoolean(
                 any(),
@@ -322,8 +245,6 @@ class SettingsInteractorTest {
 
                 Res.string.settings_screen_category_general_title -> "General"
                 Res.string.settings_screen_category_data_retrieval_options_title -> "Retrieval options"
-                Res.string.settings_screen_category_data_retrieval_methods_title -> "Retrieval methods"
-                Res.string.settings_screen_category_data_retrieval_methods_description -> "Retrieval methods description"
 
                 Res.string.settings_screen_item_retain_data_title -> "Retain data"
                 Res.string.settings_screen_item_retain_data_description_selected -> "Retain data ON"
@@ -336,14 +257,6 @@ class SettingsInteractorTest {
                 Res.string.settings_screen_item_clear_ble_title -> "Clear BLE cache"
                 Res.string.settings_screen_item_clear_ble_description_selected -> "Clear BLE ON"
                 Res.string.settings_screen_item_clear_ble_description_unselected -> "Clear BLE OFF"
-
-                Res.string.settings_screen_item_ble_central_client_title -> "BLE central"
-                Res.string.settings_screen_item_ble_central_client_description_selected -> "BLE central ON"
-                Res.string.settings_screen_item_ble_central_client_description_unselected -> "BLE central OFF"
-
-                Res.string.settings_screen_item_ble_peripheral_server_title -> "BLE peripheral"
-                Res.string.settings_screen_item_ble_peripheral_server_description_selected -> "BLE peripheral ON"
-                Res.string.settings_screen_item_ble_peripheral_server_description_unselected -> "BLE peripheral OFF"
 
                 else -> "STR"
             }

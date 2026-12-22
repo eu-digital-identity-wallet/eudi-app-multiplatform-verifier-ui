@@ -20,6 +20,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreControllerImpl
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsControllerImpl
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProviderImpl
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
@@ -28,6 +30,7 @@ import org.koin.dsl.module
 
 internal val coreModule = module {
     single<DataStoreController> { DataStoreControllerImpl(get<DataStore<Preferences>>()) }
+    single<ReceivedDocumentsController> { ReceivedDocumentsControllerImpl() }
     single<UuidProvider> { UuidProviderImpl() }
     single<ResourceProvider> { ResourceProviderImpl() }
 }

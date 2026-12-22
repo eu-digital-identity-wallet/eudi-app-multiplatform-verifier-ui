@@ -94,7 +94,6 @@ qr-kit = { module = "network.chaintech:qr-kit", version.ref = "qrKit" }
 # Runtime permissions — Moko
 moko-permissions-compose = { module = "dev.icerock.moko:permissions-compose", version.ref = "mokoPermissions" }
 moko-permissions-ble = { module = "dev.icerock.moko:permissions-bluetooth", version.ref = "mokoPermissions" }
-moko-permissions-location = { module = "dev.icerock.moko:permissions-location", version.ref = "mokoPermissions" }
 
 # EUDI Verifier core (ISO 18013-5 proximity)
 core = { module = "eu.europa.ec.eudi:eudi-lib-android-verifier-core", version.ref = "core" }

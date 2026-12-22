@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -49,8 +50,6 @@ import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import dev.icerock.moko.permissions.compose.BindEffect
 import dev.icerock.moko.permissions.compose.PermissionsControllerFactory
 import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
-import dev.icerock.moko.permissions.location.COARSE_LOCATION
-import dev.icerock.moko.permissions.location.LOCATION
 import eu.europa.ec.euidi.verifier.core.extension.arePermissionsGranted
 import eu.europa.ec.euidi.verifier.core.extension.provideAll
 import eu.europa.ec.euidi.verifier.presentation.component.ErrorInfo
@@ -61,7 +60,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.loader.LoadingIndicato
 import eu.europa.ec.euidi.verifier.presentation.component.preview.PreviewTheme
 import eu.europa.ec.euidi.verifier.presentation.component.preview.ThemeModePreviews
 import eu.europa.ec.euidi.verifier.presentation.component.utils.LifecycleEffect
-import eu.europa.ec.euidi.verifier.presentation.component.utils.OneTimeLaunchedEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.OncePerViewModelEffect
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SIZE_SMALL
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_SMALL
@@ -71,11 +70,10 @@ import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomConfi
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomType
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapCard
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.navigation.NavItem
 import eu.europa.ec.euidi.verifier.presentation.navigation.getFromPreviousBackStack
-import eu.europa.ec.euidi.verifier.presentation.navigation.saveToCurrentBackStack
+import eu.europa.ec.euidi.verifier.presentation.navigation.saveToPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Event.PermissionReceived
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
@@ -92,6 +90,7 @@ internal fun TransferStatusScreen(
     viewModel: TransferStatusViewModel
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backStackEntry = LocalLifecycleOwner.current
 
     ContentScreen(
         navigatableAction = ScreenNavigateAction.BACKABLE,
@@ -101,6 +100,7 @@ internal fun TransferStatusScreen(
         onBack = {
             viewModel.setEvent(TransferStatusViewModelContract.Event.OnBackClick)
         },
+        contentErrorConfig = state.error,
         stickyBottom = { stickyBottomPaddings ->
             StickyBottomSection(
                 modifier = Modifier
@@ -119,6 +119,7 @@ internal fun TransferStatusScreen(
             onNavigationRequested = { navigationEffect ->
                 handleNavigationEffect(
                     navController = navController,
+                    backStackEntry = backStackEntry,
                     navigationEffect = navigationEffect
                 )
             },
@@ -127,7 +128,7 @@ internal fun TransferStatusScreen(
         )
 
         LifecycleEffect(
-            lifecycleOwner = LocalLifecycleOwner.current,
+            lifecycleOwner = backStackEntry,
             lifecycleEvent = Lifecycle.Event.ON_RESUME
         ) {
             viewModel.setEvent(
@@ -135,7 +136,7 @@ internal fun TransferStatusScreen(
             )
         }
 
-        OneTimeLaunchedEffect {
+        OncePerViewModelEffect(viewModel) {
             val requestedDocs = navController.getFromPreviousBackStack<RequestedDocsHolder>(
                 key = Constants.REQUESTED_DOCUMENTS
             )
@@ -146,20 +147,33 @@ internal fun TransferStatusScreen(
     }
 }
 
+/**
+ * Does nothing once this screen was left: its buttons still take taps while the next screen slides
+ * in, and going back again would leave that screen too.
+ */
 private fun handleNavigationEffect(
     navController: NavController,
+    backStackEntry: LifecycleOwner,
     navigationEffect: TransferStatusViewModelContract.Effect.Navigation
 ) {
+    if (navController.currentBackStackEntry !== backStackEntry) return
+
     when (navigationEffect) {
         is TransferStatusViewModelContract.Effect.Navigation.GoBack -> navController.popBackStack()
 
-        is TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen -> {
-            navController.saveToCurrentBackStack<ReceivedDocsHolder>(
-                key = Constants.RECEIVED_DOCUMENTS,
-                value = ReceivedDocsHolder(
-                    items = navigationEffect.receivedDocuments,
-                )
+        is TransferStatusViewModelContract.Effect.Navigation.NavigateToQrScanScreen -> {
+            navController.saveToPreviousBackStack<RequestedDocsHolder>(
+                key = Constants.REQUESTED_DOCUMENTS,
+                value = navigationEffect.requestedDocs
             )
+            navController.navigate(route = NavItem.QrScan) {
+                popUpTo<NavItem.TransferStatus> {
+                    inclusive = true
+                }
+            }
+        }
+
+        is TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen -> {
             navController.navigate(NavItem.ShowDocuments)
         }
     }
@@ -261,8 +275,6 @@ private fun Content(
                         add(Permission.BLUETOOTH_SCAN)
                         add(Permission.BLUETOOTH_CONNECT)
                         add(Permission.BLUETOOTH_ADVERTISE)
-                        add(Permission.COARSE_LOCATION)
-                        add(Permission.LOCATION)
                     }
 
                     if (permissionsController.arePermissionsGranted(*permissions.toTypedArray())) {

@@ -38,7 +38,7 @@ import androidx.navigation.NavController
 import eu.europa.ec.euidi.verifier.presentation.component.content.ContentScreen
 import eu.europa.ec.euidi.verifier.presentation.component.content.ScreenNavigateAction
 import eu.europa.ec.euidi.verifier.presentation.component.content.ToolbarConfig
-import eu.europa.ec.euidi.verifier.presentation.component.utils.OneTimeLaunchedEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.OncePerViewModelEffect
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_EXTRA_LARGE
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_SMALL
@@ -49,13 +49,11 @@ import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapCard
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapListItems
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.rememberButtonConfig
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocsHolder
-import eu.europa.ec.euidi.verifier.presentation.navigation.getFromPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentUi
-import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.generic_ok
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_document_header
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_document_not_requested
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_num_of_docs_description
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_title
 import kotlinx.coroutines.flow.Flow
@@ -101,16 +99,8 @@ internal fun ShowDocumentsScreen(
             paddingValues = padding
         )
 
-        OneTimeLaunchedEffect {
-            navController
-                .getFromPreviousBackStack<ReceivedDocsHolder>(Constants.RECEIVED_DOCUMENTS)
-                ?.let { docsHolder ->
-                    viewModel.setEvent(
-                        ShowDocumentViewModelContract.Event.Init(
-                            items = docsHolder.items,
-                        )
-                    )
-                }
+        OncePerViewModelEffect(viewModel) {
+            viewModel.setEvent(ShowDocumentViewModelContract.Event.Init)
         }
     }
 }
@@ -236,6 +226,14 @@ private fun DocumentDetails(
             },
             style = MaterialTheme.typography.labelLarge
         )
+
+        if (!document.isRequested) {
+            Text(
+                text = stringResource(Res.string.show_documents_screen_document_not_requested),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
 
         WrapListItems(
             modifier = Modifier.fillMaxWidth(),

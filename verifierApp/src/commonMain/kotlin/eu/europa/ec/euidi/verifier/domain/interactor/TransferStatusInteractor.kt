@@ -18,6 +18,7 @@ package eu.europa.ec.euidi.verifier.domain.interactor
 
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.controller.TransferController
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -44,6 +45,8 @@ internal interface TransferStatusInteractor {
         receivedDocuments: List<ReceivedDocumentDomain>,
     ): List<ReceivedDocumentUi>
 
+    fun setReceivedDocuments(documents: List<ReceivedDocumentUi>)
+
     suspend fun prepareConnection()
 
     fun startEngagement(qrCode: String)
@@ -63,6 +66,7 @@ internal class TransferStatusInteractorImpl(
     private val resourceProvider: ResourceProvider,
     private val uuidProvider: UuidProvider,
     private val transferController: TransferController,
+    private val receivedDocumentsController: ReceivedDocumentsController,
     private val dataStoreController: DataStoreController,
     private val configProvider: ConfigProvider,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
@@ -77,21 +81,29 @@ internal class TransferStatusInteractorImpl(
                 ReceivedDocumentUi(
                     id = uuidProvider.provideUuid(),
                     documentType = getAttestationTypeFromDocType(docType = receivedDoc.docType),
+                    isRequested = requestedDocuments.any {
+                        it.documentType.docType == receivedDoc.docType
+                    },
                     claims = receivedDoc.claims,
-                    documentValidity = receivedDoc.validity.toUi(),
+                    documentValidity = receivedDoc.validity.toUi(
+                        isIssuerTrusted = receivedDoc.isTrusted
+                    ),
                 )
             }
         }
     }
 
+    override fun setReceivedDocuments(documents: List<ReceivedDocumentUi>) {
+        receivedDocumentsController.setReceivedDocuments(documents)
+    }
+
     override suspend fun prepareConnection() {
         transferController.initializeVerifier(
             certificates = configProvider.getCertificates(),
-            logger = configProvider.logger
+            logger = configProvider.logger,
+            revocationCheckTimeout = configProvider.revocationCheckTimeout
         )
         transferController.initializeTransferManager(
-            bleCentralClientMode = getSettingsValue(PrefKey.BLE_CENTRAL_CLIENT, true),
-            blePeripheralServerMode = getSettingsValue(PrefKey.BLE_PERIPHERAL_SERVER, true),
             useL2Cap = getSettingsValue(PrefKey.USE_L2CAP, false),
             clearBleCache = getSettingsValue(PrefKey.CLEAR_BLE_CACHE, false)
         )

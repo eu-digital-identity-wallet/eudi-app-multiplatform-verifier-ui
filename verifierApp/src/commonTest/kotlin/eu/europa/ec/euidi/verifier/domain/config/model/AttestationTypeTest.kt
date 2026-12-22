@@ -21,7 +21,6 @@ import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType.Companion
 import eu.europa.ec.euidi.verifier.testutil.documentTypeResourceProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class AttestationTypeTest {
 
@@ -66,10 +65,21 @@ class AttestationTypeTest {
     }
 
     @Test
-    fun `Given an unknown docType When getAttestationTypeFromDocType is called Then IllegalArgumentException is thrown`() {
+    fun `Given an unknown docType When getAttestationTypeFromDocType is called Then a type that keeps the docType is returned`() {
         // Then
-        assertFailsWith<IllegalArgumentException> {
+        assertEquals(
+            AttestationType.Other(docType = "unknown.doctype"),
             getAttestationTypeFromDocType("unknown.doctype")
-        }
+        )
+    }
+
+    @Test
+    fun `Given a type that the app does not support When it is read Then its docType is its label and its namespace`() {
+        // Given
+        val attestationType = AttestationType.Other(docType = "unknown.doctype")
+
+        // Then
+        assertEquals("unknown.doctype", attestationType.getDisplayName(resourceProvider))
+        assertEquals("unknown.doctype", attestationType.namespace)
     }
 }

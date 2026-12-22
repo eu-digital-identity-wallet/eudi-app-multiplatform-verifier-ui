@@ -27,6 +27,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode.Companion.exactly
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.controller.TransferController
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -35,8 +36,6 @@ import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
-import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
-import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eu.europa.ec.euidi.verifier.testutil.documentTypeResourceProvider
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
@@ -53,6 +52,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
@@ -67,6 +67,7 @@ class TransferStatusInteractorTest {
         resourceProvider: ResourceProvider = stringResourceProvider(),
         uuidProvider: UuidProvider = sequentialUuidProvider(),
         transferController: TransferController = transferController(),
+        receivedDocumentsController: ReceivedDocumentsController = mock(MockMode.autoUnit),
         dataStoreController: DataStoreController = dataStore(),
         configProvider: ConfigProvider = configProvider(),
     ): TransferStatusInteractor {
@@ -75,6 +76,7 @@ class TransferStatusInteractorTest {
             resourceProvider = resourceProvider,
             uuidProvider = uuidProvider,
             transferController = transferController,
+            receivedDocumentsController = receivedDocumentsController,
             dataStoreController = dataStoreController,
             configProvider = configProvider,
             dispatcher = dispatcher
@@ -89,21 +91,7 @@ class TransferStatusInteractorTest {
             // Given
             val interactor = createInteractor()
 
-            val received = listOf(
-                ReceivedDocumentDomain(
-                    isTrusted = true,
-                    docType = AttestationType.Pid.docType,
-                    claims = mapOf(ClaimItem("given_name") to "John"),
-                    validity = DocumentValidityDomain(
-                        isDeviceSignatureValid = true,
-                        isIssuerSignatureValid = true,
-                        isDataIntegrityIntact = true,
-                        signed = null,
-                        validFrom = null,
-                        validUntil = null,
-                    )
-                )
-            )
+            val received = listOf(TestData.pidReceivedDocumentDomain)
 
             // When
             val result = interactor.transformToReceivedDocumentsUi(
@@ -118,6 +106,68 @@ class TransferStatusInteractorTest {
             assertEquals(AttestationType.Pid, doc.documentType)
             assertEquals(mapOf(ClaimItem("given_name") to "John"), doc.claims)
             assertEquals(TestData.validDocumentValidityUi, doc.documentValidity)
+        }
+
+    @Test
+    fun `Given a trusted and an untrusted document When they are transformed to UI models Then each one keeps its own trust result`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = emptyList(),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain.copy(isTrusted = true),
+                    TestData.pidReceivedDocumentDomain.copy(isTrusted = false),
+                )
+            )
+
+            // Then
+            assertEquals(
+                listOf(true, false),
+                result.map { it.documentValidity.isIssuerTrusted }
+            )
+        }
+
+    @Test
+    fun `Given a document of an unknown type When it is transformed to a UI model Then it is returned under its own type`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = emptyList(),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain.copy(docType = "org.example.unknown")
+                )
+            )
+
+            // Then
+            assertEquals(
+                listOf("org.example.unknown"),
+                result.map { it.documentType.docType }
+            )
+        }
+
+    @Test
+    fun `Given a requested document and one that was not requested When they are transformed to UI models Then only the first one is marked as requested`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = listOf(TestData.pidFullRequestedDocument),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain,
+                    TestData.pidReceivedDocumentDomain.copy(docType = AttestationType.Mdl.docType),
+                )
+            )
+
+            // Then
+            assertEquals(listOf(true, false), result.map { it.isRequested })
         }
 
     @Test
@@ -138,6 +188,27 @@ class TransferStatusInteractorTest {
 
     //endregion
 
+    //region setReceivedDocuments
+
+    @Test
+    fun `Given received documents When they are set Then the controller keeps them`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val receivedDocumentsController = mock<ReceivedDocumentsController>(MockMode.autoUnit)
+            val interactor = createInteractor(
+                receivedDocumentsController = receivedDocumentsController
+            )
+            val documents = listOf(TestData.pidReceivedDocument)
+
+            // When
+            interactor.setReceivedDocuments(documents)
+
+            // Then
+            verify(exactly(1)) { receivedDocumentsController.setReceivedDocuments(documents) }
+        }
+
+    //endregion
+
     //region prepareConnection
 
     @Test
@@ -149,8 +220,6 @@ class TransferStatusInteractorTest {
                 transferController = transferController,
                 dataStoreController = dataStore(
                     stored = mapOf(
-                        PrefKey.BLE_CENTRAL_CLIENT to false,
-                        PrefKey.BLE_PERIPHERAL_SERVER to true,
                         PrefKey.USE_L2CAP to true,
                         PrefKey.CLEAR_BLE_CACHE to true,
                     )
@@ -168,13 +237,12 @@ class TransferStatusInteractorTest {
             verify(exactly(1)) {
                 transferController.initializeVerifier(
                     listOf("CERT_A", "CERT_B"),
-                    Logger.LEVEL_DEBUG
+                    Logger.LEVEL_DEBUG,
+                    5.seconds
                 )
             }
             verify(exactly(1)) {
                 transferController.initializeTransferManager(
-                    bleCentralClientMode = false,
-                    blePeripheralServerMode = true,
                     useL2Cap = true,
                     clearBleCache = true
                 )
@@ -182,7 +250,7 @@ class TransferStatusInteractorTest {
         }
 
     /**
-     * Defaults baked into the interactor (BLE modes on, L2CAP/clear-cache off).
+     * Defaults baked into the interactor (L2CAP and clear-cache off).
      */
     @Test
     fun `Given no stored settings When the connection is prepared Then the transfer manager is initialised with the defaults`() =
@@ -200,8 +268,6 @@ class TransferStatusInteractorTest {
             // Then
             verify(exactly(1)) {
                 transferController.initializeTransferManager(
-                    bleCentralClientMode = true,
-                    blePeripheralServerMode = true,
                     useL2Cap = false,
                     clearBleCache = false
                 )
@@ -336,6 +402,7 @@ class TransferStatusInteractorTest {
         val configProvider = mock<ConfigProvider>()
         everySuspend { configProvider.getCertificates() } returns certificates
         every { configProvider.logger } returns logger
+        every { configProvider.revocationCheckTimeout } returns 5.seconds
         return configProvider
     }
 

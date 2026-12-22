@@ -30,7 +30,6 @@ import eudiverifier.verifierapp.generated.resources.content_description_logo_pla
 import eudiverifier.verifierapp.generated.resources.content_description_logo_text_icon
 import eudiverifier.verifierapp.generated.resources.content_description_menu_icon
 import eudiverifier.verifierapp.generated.resources.content_description_more_vert_icon
-import eudiverifier.verifierapp.generated.resources.content_description_nfc_icon
 import eudiverifier.verifierapp.generated.resources.content_description_search_icon
 import eudiverifier.verifierapp.generated.resources.content_description_settings_icon
 import eudiverifier.verifierapp.generated.resources.content_description_user_icon
@@ -46,7 +45,6 @@ import eudiverifier.verifierapp.generated.resources.ic_logo_full
 import eudiverifier.verifierapp.generated.resources.ic_logo_plain
 import eudiverifier.verifierapp.generated.resources.ic_logo_text
 import eudiverifier.verifierapp.generated.resources.ic_menu
-import eudiverifier.verifierapp.generated.resources.ic_nfc
 import eudiverifier.verifierapp.generated.resources.ic_search
 import eudiverifier.verifierapp.generated.resources.ic_settings
 import eudiverifier.verifierapp.generated.resources.ic_user
@@ -105,11 +103,6 @@ internal object AppIcons {
     val LogoText: IconDataUi = IconDataUi(
         resourceId = Res.drawable.ic_logo_text,
         contentDescriptionId = Res.string.content_description_logo_text_icon,
-    )
-
-    val Nfc: IconDataUi = IconDataUi(
-        resourceId = Res.drawable.ic_nfc,
-        contentDescriptionId = Res.string.content_description_nfc_icon,
     )
 
     val Search: IconDataUi = IconDataUi(

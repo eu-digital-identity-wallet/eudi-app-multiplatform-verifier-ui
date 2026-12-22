@@ -19,6 +19,9 @@ package eu.europa.ec.euidi.verifier.testutil
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.DocumentMode
+import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
+import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
+import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.domain.model.SupportedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
@@ -74,9 +77,12 @@ internal object TestData {
 
     // region Validity
     val validDocumentValidityUi = DocumentValidityUi(
+        isIssuerTrusted = true,
         isDeviceSignatureValid = true,
         isIssuerSignatureValid = true,
         isDataIntegrityIntact = true,
+        isWithinValidityPeriod = true,
+        revocationStatus = RevocationStatusDomain.VALID,
         signed = null,
         validFrom = null,
         validUntil = null,
@@ -101,9 +107,26 @@ internal object TestData {
     // endregion
 
     // region Received documents
+    val pidReceivedDocumentDomain = ReceivedDocumentDomain(
+        isTrusted = true,
+        docType = AttestationType.Pid.docType,
+        claims = mapOf(givenNameClaim to "John"),
+        validity = DocumentValidityDomain(
+            isDeviceSignatureValid = true,
+            isIssuerSignatureValid = true,
+            isDataIntegrityIntact = true,
+            isWithinValidityPeriod = true,
+            revocationStatus = RevocationStatusDomain.VALID,
+            signed = null,
+            validFrom = null,
+            validUntil = null,
+        )
+    )
+
     val pidReceivedDocument = ReceivedDocumentUi(
         id = "doc-1",
         documentType = AttestationType.Pid,
+        isRequested = true,
         documentValidity = validDocumentValidityUi,
     )
     // endregion

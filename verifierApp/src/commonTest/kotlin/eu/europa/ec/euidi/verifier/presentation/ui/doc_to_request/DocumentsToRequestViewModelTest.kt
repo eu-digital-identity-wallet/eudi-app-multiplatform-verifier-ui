@@ -71,7 +71,7 @@ class DocumentsToRequestViewModelTest : MviViewModelTest() {
         }
 
     @Test
-    fun `Given a view model When Init is received without requested documents Then the selection is empty and the button is disabled`() = runTest(testDispatcher) {
+    fun `Given a view model When Init is received without requested documents Then the documents are listed and none is selected`() = runTest(testDispatcher) {
         // Given
         val viewModel = DocumentsToRequestViewModel(interactor())
 
@@ -80,9 +80,36 @@ class DocumentsToRequestViewModelTest : MviViewModelTest() {
 
         // Then
         val state = viewModel.uiState.value
+        assertEquals(supportedDocs, state.allSupportedDocuments)
         assertTrue(state.requestedDocuments.isEmpty())
         assertFalse(state.isButtonEnabled)
     }
+
+    /**
+     * The screen sends Init each time it is shown. After a rotation it has no documents to pass on.
+     */
+    @Test
+    fun `Given a selection and a search When Init is received without requested documents Then both are kept`() =
+        runTest(testDispatcher) {
+            // Given
+            val interactor = mock<DocumentsToRequestInteractor> {
+                everySuspend { getSupportedDocuments() } returns supportedDocs
+                everySuspend { checkDocumentMode(listOf(pidDoc)) } returns listOf(pidDoc)
+                every { searchDocuments("PID", supportedDocs) } returns flowOf(emptyList())
+            }
+            val viewModel = DocumentsToRequestViewModel(interactor)
+            viewModel.setEvent(Event.Init(requestedDocs = RequestedDocsHolder(items = listOf(pidDoc))))
+            viewModel.setEvent(Event.OnSearchQueryChanged("PID"))
+            val stateBefore = viewModel.uiState.value
+
+            // When
+            viewModel.setEvent(Event.Init(requestedDocs = null))
+
+            // Then
+            assertEquals(stateBefore, viewModel.uiState.value)
+            assertTrue(viewModel.uiState.value.filteredDocuments.isEmpty())
+            assertEquals(listOf(pidDoc), viewModel.uiState.value.requestedDocuments)
+        }
 
     @Test
     fun `Given a view model When Init is received twice Then the supported documents are loaded once`() =

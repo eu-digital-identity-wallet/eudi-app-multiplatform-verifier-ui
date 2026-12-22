@@ -43,6 +43,7 @@ internal val presentationModule = module {
             transferStatusInteractor = get(),
             resourceProvider = get(),
             qrCode = params.get(),
+            savedStateHandle = params.get(),
         )
     }
 }

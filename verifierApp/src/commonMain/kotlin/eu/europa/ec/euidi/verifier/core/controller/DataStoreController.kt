@@ -35,8 +35,6 @@ internal enum class PrefKey(val identifier: String) {
     RETAIN_DATA("retain_data"),
     USE_L2CAP("use_l2cap"),
     CLEAR_BLE_CACHE("clear_ble_cache"),
-    BLE_CENTRAL_CLIENT("ble_central_client"),
-    BLE_PERIPHERAL_SERVER("ble_peripheral_server"),
 }
 
 private val generalPrefs = listOf(
@@ -46,11 +44,6 @@ private val generalPrefs = listOf(
 private val retrievalOptionsPrefs = listOf(
     PrefKey.USE_L2CAP,
     PrefKey.CLEAR_BLE_CACHE,
-)
-
-private val retrievalMethodPrefs = listOf(
-    PrefKey.BLE_CENTRAL_CLIENT,
-    PrefKey.BLE_PERIPHERAL_SERVER,
 )
 
 internal interface DataStoreController {
@@ -72,7 +65,6 @@ internal interface DataStoreController {
 
     fun getGeneralPrefs(): List<PrefKey>
     fun getRetrievalOptionsPrefs(): List<PrefKey>
-    fun getRetrievalMethodPrefs(): List<PrefKey>
 }
 
 internal class DataStoreControllerImpl(
@@ -144,8 +136,6 @@ internal class DataStoreControllerImpl(
     override fun getGeneralPrefs(): List<PrefKey> = generalPrefs
 
     override fun getRetrievalOptionsPrefs(): List<PrefKey> = retrievalOptionsPrefs
-
-    override fun getRetrievalMethodPrefs(): List<PrefKey> = retrievalMethodPrefs
 
     private suspend fun <T> savePreference(
         key: Preferences.Key<T>,

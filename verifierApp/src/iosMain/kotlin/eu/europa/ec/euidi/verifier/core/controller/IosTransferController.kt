@@ -20,14 +20,18 @@ import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlin.time.Duration
 
 internal class IosTransferController : TransferController {
 
-    override fun initializeVerifier(certificates: List<String>, logger: Logger) {}
+    override fun initializeVerifier(
+        certificates: List<String>,
+        logger: Logger,
+        revocationCheckTimeout: Duration
+    ) {
+    }
 
     override fun initializeTransferManager(
-        bleCentralClientMode: Boolean,
-        blePeripheralServerMode: Boolean,
         useL2Cap: Boolean,
         clearBleCache: Boolean
     ) {

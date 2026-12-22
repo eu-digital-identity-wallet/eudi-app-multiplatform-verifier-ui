@@ -47,7 +47,9 @@ kotlin {
 
         experimentalProperties["android.experimental.kmp.enableAndroidResources"] = true
 
-        withHostTestBuilder { }.configure { }
+        withHostTestBuilder { }.configure {
+            isReturnDefaultValues = true
+        }
 
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
@@ -111,7 +113,6 @@ kotlin {
 
             implementation(libs.moko.permissions.compose)
             implementation(libs.moko.permissions.ble)
-            implementation(libs.moko.permissions.location)
         }
 
         commonTest.dependencies {
@@ -158,9 +159,7 @@ kover {
                         "*AndroidTransferController*",
                         "*RuntimeProvider*",
                         "*ContainerActivity*",
-                        "*DocumentKeyValueUiParser*",
                         "*ToastManager*",
-                        "*DocumentClaimsKt*",
                     )
 
                     packages(
@@ -172,7 +171,6 @@ kover {
                         "eu.europa.ec.euidi.verifier.presentation.theme",
                         "eu.europa.ec.euidi.verifier.presentation.navigation",
                         "eu.europa.ec.euidi.verifier.presentation.component",
-                        "eu.europa.ec.euidi.verifier.presentation.utils",
                         "eu.europa.ec.euidi.verifier.presentation.model",
                         "eu.europa.ec.euidi.verifier.presentation.ui.container",
                         "eudiverifier.verifierapp.generated",

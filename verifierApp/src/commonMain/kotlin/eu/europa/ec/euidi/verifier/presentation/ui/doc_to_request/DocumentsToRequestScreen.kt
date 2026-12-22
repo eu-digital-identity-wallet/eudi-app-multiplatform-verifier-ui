@@ -121,12 +121,11 @@ internal fun DocumentsToRequestScreen(
     }
 
     LaunchedEffect(Unit) {
-        navController.getFromRelevantBackStack<RequestedDocsHolder>(
+        val requestedDocs = navController.getFromRelevantBackStack<RequestedDocsHolder>(
             key = Constants.REQUESTED_DOCUMENTS,
             remove = true
-        )?.let { requestedDocs ->
-            viewModel.setEvent(DocToRequestContract.Event.Init(requestedDocs))
-        }
+        )
+        viewModel.setEvent(DocToRequestContract.Event.Init(requestedDocs))
     }
 }
 

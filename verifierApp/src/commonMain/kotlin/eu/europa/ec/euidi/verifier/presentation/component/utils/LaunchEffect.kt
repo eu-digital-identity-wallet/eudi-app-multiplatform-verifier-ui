@@ -19,24 +19,24 @@ package eu.europa.ec.euidi.verifier.presentation.component.utils
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import eu.europa.ec.euidi.verifier.presentation.architecture.MviViewModel
 
+/**
+ * Runs [block] once for each instance of [viewModel].
+ *
+ * The view model survives a rotation, but not the end of the process. A screen that Android
+ * restores therefore gets a new view model and loads its data again.
+ */
 @Composable
-internal fun OneTimeLaunchedEffect(
+internal fun OncePerViewModelEffect(
+    viewModel: MviViewModel<*, *, *>,
     block: () -> Unit
 ) {
-    var initialEffects by rememberSaveable { mutableStateOf(false) }
-    if (!initialEffects) {
-        LaunchedEffect(Unit) {
-            initialEffects = true
-            block()
-        }
+    LaunchedEffect(viewModel) {
+        viewModel.runOncePerInstance(block)
     }
 }
 

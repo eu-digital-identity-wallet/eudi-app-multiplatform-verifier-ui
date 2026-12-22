@@ -43,7 +43,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.content.ScreenNavigate
 import eu.europa.ec.euidi.verifier.presentation.component.content.ToolbarConfig
 import eu.europa.ec.euidi.verifier.presentation.component.preview.PreviewTheme
 import eu.europa.ec.euidi.verifier.presentation.component.preview.ThemeModePreviews
-import eu.europa.ec.euidi.verifier.presentation.component.utils.OneTimeLaunchedEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.OncePerViewModelEffect
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.VSpacer
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.ButtonType
@@ -60,11 +60,7 @@ import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsItemUi
 import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsTypeUi
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.generic_cancel
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_description
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_options_title
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_description_unselected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_description_unselected
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_use_l2cap_description_unselected
@@ -114,7 +110,7 @@ internal fun SettingsScreen(
         )
     }
 
-    OneTimeLaunchedEffect {
+    OncePerViewModelEffect(viewModel) {
         viewModel.setEvent(Event.Init)
     }
 }
@@ -186,7 +182,7 @@ private fun Content(
             items = state.settingsItems,
             key = {
                 when (it) {
-                    is SettingsItemUi.CategoryHeader -> it.title + it.description
+                    is SettingsItemUi.CategoryHeader -> it.title
                     is SettingsItemUi.CategoryItem -> it.type.prefKey
                 }
             }
@@ -241,15 +237,6 @@ private fun SettingsCategoryHeader(
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
         )
-
-        data.description?.let { safeDescription ->
-            Text(
-                text = safeDescription,
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
     }
 }
 
@@ -334,8 +321,7 @@ private fun SettingsCategoryHeaderPreview() {
     PreviewTheme {
         SettingsCategoryHeader(
             data = SettingsItemUi.CategoryHeader(
-                title = stringResource(Res.string.settings_screen_category_data_retrieval_methods_title),
-                description = stringResource(Res.string.settings_screen_category_data_retrieval_methods_description),
+                title = stringResource(Res.string.settings_screen_category_data_retrieval_options_title),
             ),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -348,13 +334,13 @@ private fun SettingsCategoryItemPreview() {
     PreviewTheme {
         SettingsCategoryItem(
             data = SettingsItemUi.CategoryItem(
-                type = SettingsTypeUi.BleCentralClient,
+                type = SettingsTypeUi.UseL2Cap,
                 data = ListItemDataUi(
                     itemId = "1",
                     mainContentData = ListItemMainContentDataUi.Text(
-                        text = stringResource(Res.string.settings_screen_item_ble_central_client_title)
+                        text = stringResource(Res.string.settings_screen_item_use_l2cap_title)
                     ),
-                    supportingText = stringResource(Res.string.settings_screen_item_ble_central_client_description_unselected),
+                    supportingText = stringResource(Res.string.settings_screen_item_use_l2cap_description_unselected),
                     trailingContentData = ListItemTrailingContentDataUi.Switch(
                         switchData = SwitchDataUi(
                             isChecked = false,

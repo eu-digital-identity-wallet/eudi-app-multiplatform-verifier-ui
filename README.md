@@ -32,8 +32,8 @@ The EUDI Verifier App is a cross-platform (iOS and Android) reference implementa
 
 The EUDI Verifier App enables organizations and relying parties to:
 
-1. Read and verify ISO 18013-5 compliant mobile credentials (mDL, PID, etc.) over proximity channels (NFC/BLE).
-2. Support secure, privacy-preserving credential presentation flows, both for in-person and potentially remote scenarios.
+1. Read and verify ISO 18013-5 compliant mobile credentials (mDL, PID, etc.) in person: a QR code starts the transfer and Bluetooth Low Energy (BLE) carries it.
+2. Support secure, privacy-preserving credential presentation flows for in-person scenarios.
 3. Demonstrate modular, reusable architecture by utilizing platform-specific low-level libraries, orchestrated by a shared multiplatform business logic layer.
 4. Provide an accessible, extensible codebase for pilots, research, and real-world integration projects targeting digital identity verification.
 
@@ -72,7 +72,7 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 
 - **JDK 17** (the Gradle toolchain is pinned to 17)
 - **Android Studio** (latest stable) — for the Android app
-- **Xcode 16 or newer** — for the iOS app (note that iOS is currently UI-only)
+- **Xcode 26 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
 
 #### Clone
@@ -147,18 +147,33 @@ The verification flow involves both apps: the user holding the **EUDI Wallet** i
 #### On the EUDI Verifier app
 
 6. Select the document (e.g., PID, MDL, etc.) you want to request from the EUDI Wallet app.
-7. Scan the QR code presented by the Wallet.
+7. Scan the QR code presented by the Wallet and grant the permissions that the app asks for. A QR code serves one transfer, so if the transfer fails, show a new one before you try again.
 
 #### Back on the EUDI Wallet app
 
 8. The "Request" screen will load. Here, you can select or deselect which attributes to share with the EUDI Verifier app. You must choose at least one attribute to proceed.
-9. Tap "Share".
+9. The Verifier sends no reader authentication, so the Wallet warns you that it could not verify the requester, and "Share" stays disabled until you acknowledge the warning. Acknowledge it and tap "Share".
 10. Enter the PIN you set up during the initial steps.
 11. Upon successful authentication, tap "Close". You will be returned to the "Home" tab of the "Dashboard" screen.
 
 #### Back on the EUDI Verifier app
 
-12. The EUDI Verifier app will receive the data you've chosen to share and display it to you. The flow is now complete.
+12. The EUDI Verifier app will receive the data you've chosen to share and display it to you, together with the result of its checks. The flow is now complete.
+
+#### What the checks tell you
+
+The app shows every document that it receives, whatever the checks say. Read their results before you rely on the data:
+
+| Result | Meaning |
+|---|---|
+| Is issuer trusted? | The certificate that signed the document chains up to one of the app's [trust anchors](#trust-anchors). |
+| Is data integrity intact? | The data is what the issuer signed. |
+| Is device signature valid? | The document was presented by the device that it was issued to. |
+| Is issuer signature valid? | The signature of the issuer is correct. On its own, this does not say who the issuer is. |
+| Is document within its validity period? | The current time is between "Valid from" and "Valid until". |
+| Revocation status | What the issuer's status list says. The app reads the list over the internet and accepts it only when one of its trust anchors vouches for the signature. "Not known" means that the document refers to no list, that the list could not be read or verified in time, or that it gives a status that the app does not know. The app waits up to `revocationCheckTimeout` in `ConfigProviderImpl` for each list. |
+
+A document that you did not request is marked as such.
 
 ## Application configuration
 
@@ -171,7 +186,7 @@ Configuration lives in two files — `AttestationType` (the sealed credential-ty
 ```kotlin
 @CommonParcelize
 sealed interface AttestationType : CommonParcelable {
-    // … existing Pid, Mdl, EmployeeId …
+    // … existing Pid, Mdl, EmployeeId, Other …
 
     data object YourDocument : AttestationType {
         override val namespace: String get() = "your_namespace"
@@ -180,7 +195,7 @@ sealed interface AttestationType : CommonParcelable {
 }
 ```
 
-**2. Add a branch to every exhaustive `when`** over the sealed type, or the project won't compile — `getDocumentModes()` in `ConfigProviderImpl`, plus `getDisplayName()` and `getAttestationTypeFromDocType()` in the `AttestationType` companion object:
+**2. Add a branch for the type** to `getDocumentModes()` in `ConfigProviderImpl` and to `getDisplayName()` in the `AttestationType` companion object; the project won't compile without them. Add one to `getAttestationTypeFromDocType()` in the same companion object too. The compiler does not ask for that one, and without it a received document of this type is treated as a type that the app does not know:
 
 ```kotlin
 override fun getDocumentModes(attestationType: AttestationType): List<DocumentMode> =
@@ -211,7 +226,9 @@ override val supportedDocuments = SupportedDocuments(
 
 Document modes themselves (`FULL`, `CUSTOM`) are defined in [DocumentMode.kt](verifierApp/src/commonMain/kotlin/eu/europa/ec/euidi/verifier/domain/config/model/DocumentMode.kt); `getDocumentModes()` only chooses which a type offers.
 
-The EUDI Verifier App also validates documents against trusted certificate authorities. The repository ships with PEM-encoded PID issuer trust anchors for **CZ, EE, EU, LU, NL, PT, and UT** under [verifierApp/src/commonMain/composeResources/files/certs](verifierApp/src/commonMain/composeResources/files/certs).
+### Trust anchors
+
+The EUDI Verifier App validates documents against trusted certificate authorities. The repository ships with PEM-encoded PID issuer trust anchors for **CZ, EE, EU, LU, NL, PT, and UT** under [verifierApp/src/commonMain/composeResources/files/certs](verifierApp/src/commonMain/composeResources/files/certs).
 
 - To configure your own trust anchors, place PEM-encoded certificate files under:
     ```
@@ -240,8 +257,6 @@ The UI lives entirely in the shared `verifierApp` module and is themed centrally
 | App name / label | [androidVerifierApp/build.gradle.kts](androidVerifierApp/build.gradle.kts) (`appLabel` per flavor); iOS `PRODUCT_NAME` in the Xcode project |
 | In-app titles & text | [strings.xml](verifierApp/src/commonMain/composeResources/values/strings.xml) |
 | Application / bundle id | [androidVerifierApp/build.gradle.kts](androidVerifierApp/build.gradle.kts) (`applicationId`); iOS bundle id in Xcode **Signing & Capabilities** |
-
-Release builds are signed with the `sign` keystore at the repository root — replace it with your own (see [Build from source](#build-from-source)).
 
 ## Disclaimer
 

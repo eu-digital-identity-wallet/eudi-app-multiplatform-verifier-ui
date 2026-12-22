@@ -39,7 +39,6 @@
     <string name="content_description_logo_full_icon">Full Logo icon</string>
     <string name="content_description_logo_plain_icon">Plain Logo icon</string>
     <string name="content_description_logo_text_icon">Text Logo icon</string>
-    <string name="content_description_nfc_icon">NFC</string>
     <string name="content_description_search_icon">Search</string>
     <string name="content_description_check_icon">Check</string>
     <string name="content_description_home_icon">Home</string>
@@ -53,7 +52,6 @@
     <string name="home_screen_sticky_bottom_text">Scan QR Code</string>
     <string name="home_screen_main_button_text_default">Tap to create request</string>
     <string name="home_screen_main_button_text_separator">; </string>
-    <string name="home_screen_nfc_title">NFC ready to tap</string>
 
     <!-- Menu -->
     <string name="menu_screen_title">Menu</string>
@@ -64,23 +62,15 @@
     <string name="settings_screen_title">Settings</string>
     <string name="settings_screen_category_general_title">General</string>
     <string name="settings_screen_category_data_retrieval_options_title">Data retrieval options</string>
-    <string name="settings_screen_category_data_retrieval_methods_title">Data retrieval methods</string>
-    <string name="settings_screen_category_data_retrieval_methods_description">Used for NFC negotiated handover</string>
-    <string name="settings_screen_item_retain_data_title">Retain data on device</string>
-    <string name="settings_screen_item_retain_data_description_selected">Retain data on device</string>
-    <string name="settings_screen_item_retain_data_description_unselected">Don't retain data on device</string>
+    <string name="settings_screen_item_retain_data_title">Intent to retain data</string>
+    <string name="settings_screen_item_retain_data_description_selected">The wallet is told that the data will be kept</string>
+    <string name="settings_screen_item_retain_data_description_unselected">The wallet is told that the data will not be kept</string>
     <string name="settings_screen_item_use_l2cap_title">Use L2CAP if available</string>
     <string name="settings_screen_item_use_l2cap_description_selected">Use L2CAP</string>
     <string name="settings_screen_item_use_l2cap_description_unselected">Don't use L2CAP</string>
     <string name="settings_screen_item_clear_ble_title">Clear BLE Service Cache</string>
     <string name="settings_screen_item_clear_ble_description_selected">Clean the cache</string>
     <string name="settings_screen_item_clear_ble_description_unselected">Don’t clean the cache</string>
-    <string name="settings_screen_item_ble_central_client_title">BLE central client mode</string>
-    <string name="settings_screen_item_ble_central_client_description_selected">BLE central client mode activated</string>
-    <string name="settings_screen_item_ble_central_client_description_unselected">BLE central client mode deactivated</string>
-    <string name="settings_screen_item_ble_peripheral_server_title">BLE peripheral server mode</string>
-    <string name="settings_screen_item_ble_peripheral_server_description_selected">BLE peripheral server mode activated</string>
-    <string name="settings_screen_item_ble_peripheral_server_description_unselected">BLE peripheral server mode deactivated</string>
 
     <!-- Documents To Request -->
     <string name="documents_to_request_screen_title">Documents to request</string>
@@ -98,15 +88,23 @@
     <string name="show_documents_screen_num_of_docs_description">Number of documents returned</string>
     <string name="show_documents_screen_address_description">Address</string>
     <string name="show_documents_screen_document_header">Doctype</string>
+    <string name="show_documents_screen_document_not_requested">This document was not requested</string>
     <string name="show_documents_screen_item_boolean_true_readable_value">yes</string>
     <string name="show_documents_screen_item_boolean_false_readable_value">no</string>
     <string name="show_documents_screen_item_gender_male">Male</string>
     <string name="show_documents_screen_item_gender_female">Female</string>
     <string name="show_documents_screen_item_gender_not_known">Not known</string>
     <string name="show_documents_screen_item_gender_not_applicable">Not applicable</string>
+    <string name="show_documents_screen_item_is_issuer_trusted">Is issuer trusted?</string>
     <string name="show_documents_screen_item_is_data_integrity_intact">Is data integrity intact?</string>
     <string name="show_documents_screen_item_is_device_signature_valid">Is device signature valid?</string>
     <string name="show_documents_screen_item_is_issuer_signature_valid">Is issuer signature valid?</string>
+    <string name="show_documents_screen_item_is_within_validity_period">Is document within its validity period?</string>
+    <string name="show_documents_screen_item_revocation_status">Revocation status</string>
+    <string name="show_documents_screen_item_revocation_status_valid">Valid</string>
+    <string name="show_documents_screen_item_revocation_status_revoked">Revoked</string>
+    <string name="show_documents_screen_item_revocation_status_suspended">Suspended</string>
+    <string name="show_documents_screen_item_revocation_status_not_known">Not known</string>
     <string name="show_documents_screen_item_signed">Signed</string>
     <string name="show_documents_screen_item_valid_from">Valid from</string>
     <string name="show_documents_screen_item_valid_until">Valid until</string>
@@ -116,6 +114,7 @@
     <string name="transfer_status_screen_request_label">Requesting</string>
     <string name="transfer_status_screen_request_status">Status: </string>
     <string name="transfer_status_screen_no_permissions">One or more permissions are missing \n Tap here to go to App's Settings</string>
+    <string name="transfer_status_screen_error_disconnected">The wallet disconnected before it sent its response</string>
     <string name="transfer_status_screen_status_connected">Connected</string>
     <string name="transfer_status_screen_status_connecting">Connecting...</string>
     <string name="transfer_status_screen_status_device_engagement_completed">Device engagement completed</string>

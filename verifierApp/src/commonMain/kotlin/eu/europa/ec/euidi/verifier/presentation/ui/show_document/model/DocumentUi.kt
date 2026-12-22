@@ -21,14 +21,20 @@ package eu.europa.ec.euidi.verifier.presentation.ui.show_document.model
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
+import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
-import eu.europa.ec.euidi.verifier.presentation.utils.CommonParcelable
-import eu.europa.ec.euidi.verifier.presentation.utils.CommonParcelize
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_data_integrity_intact
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_device_signature_valid
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_issuer_signature_valid
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_issuer_trusted
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_within_validity_period
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_revocation_status
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_revocation_status_not_known
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_revocation_status_revoked
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_revocation_status_suspended
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_revocation_status_valid
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_signed
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_valid_from
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_valid_until
@@ -39,31 +45,38 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 internal data class DocumentUi(
     val id: String,
     val docType: String,
+    val isRequested: Boolean,
     val uiClaims: List<ListItemDataUi>,
     val validityInfo: List<ListItemDataUi>,
 )
 
-@CommonParcelize
 internal data class DocumentValidityUi(
+    val isIssuerTrusted: Boolean,
     val isDeviceSignatureValid: Boolean,
     val isIssuerSignatureValid: Boolean,
     val isDataIntegrityIntact: Boolean,
+    val isWithinValidityPeriod: Boolean,
+    val revocationStatus: RevocationStatusDomain,
     val signed: String?,
     val validFrom: String?,
     val validUntil: String?,
-) : CommonParcelable
+)
 
-internal fun DocumentValidityDomain.toUi(): DocumentValidityUi {
+internal fun DocumentValidityDomain.toUi(isIssuerTrusted: Boolean): DocumentValidityUi {
     return DocumentValidityUi(
+        isIssuerTrusted = isIssuerTrusted,
         isDeviceSignatureValid = isDeviceSignatureValid ?: false,
         isIssuerSignatureValid = isIssuerSignatureValid ?: false,
         isDataIntegrityIntact = isDataIntegrityIntact ?: false,
+        isWithinValidityPeriod = isWithinValidityPeriod,
+        revocationStatus = revocationStatus,
         signed = signed?.toText(),
         validFrom = validFrom?.toText(),
         validUntil = validUntil?.toText(),
@@ -75,6 +88,13 @@ internal fun DocumentValidityUi.toListItems(
     uuidProvider: UuidProvider,
 ): List<ListItemDataUi> {
     val boolItems = listOf(
+        buildBoolItem(
+            id = uuidProvider.provideUuid(),
+            value = isIssuerTrusted,
+            overlineText = resourceProvider.getSharedString(
+                Res.string.show_documents_screen_item_is_issuer_trusted
+            )
+        ),
         buildBoolItem(
             id = uuidProvider.provideUuid(),
             value = isDataIntegrityIntact,
@@ -95,10 +115,24 @@ internal fun DocumentValidityUi.toListItems(
             overlineText = resourceProvider.getSharedString(
                 Res.string.show_documents_screen_item_is_issuer_signature_valid
             )
+        ),
+        buildBoolItem(
+            id = uuidProvider.provideUuid(),
+            value = isWithinValidityPeriod,
+            overlineText = resourceProvider.getSharedString(
+                Res.string.show_documents_screen_item_is_within_validity_period
+            )
         )
     )
 
-    val optionalStringItems = listOfNotNull(
+    val stringItems = listOfNotNull(
+        buildStringItemOrNull(
+            id = uuidProvider.provideUuid(),
+            value = resourceProvider.getSharedString(revocationStatus.toStringResource()),
+            overlineText = resourceProvider.getSharedString(
+                Res.string.show_documents_screen_item_revocation_status
+            )
+        ),
         buildStringItemOrNull(
             id = uuidProvider.provideUuid(),
             value = signed,
@@ -122,7 +156,14 @@ internal fun DocumentValidityUi.toListItems(
         )
     )
 
-    return boolItems + optionalStringItems
+    return boolItems + stringItems
+}
+
+private fun RevocationStatusDomain.toStringResource(): StringResource = when (this) {
+    RevocationStatusDomain.VALID -> Res.string.show_documents_screen_item_revocation_status_valid
+    RevocationStatusDomain.REVOKED -> Res.string.show_documents_screen_item_revocation_status_revoked
+    RevocationStatusDomain.SUSPENDED -> Res.string.show_documents_screen_item_revocation_status_suspended
+    RevocationStatusDomain.NOT_KNOWN -> Res.string.show_documents_screen_item_revocation_status_not_known
 }
 
 /**

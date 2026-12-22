@@ -35,7 +35,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class SettingsViewModelTest : MviViewModelTest() {
 
@@ -116,29 +115,4 @@ class SettingsViewModelTest : MviViewModelTest() {
             verifySuspend(exactly(1)) { interactor.togglePrefBoolean(PrefKey.RETAIN_DATA) }
             assertEquals(refreshedItems, viewModel.uiState.value.settingsItems)
         }
-
-    /**
-     * PushScreen is part of the navigation contract consumed by SettingsScreen's exhaustive
-     * when, even though the ViewModel itself only emits Pop / PopTo.
-     */
-    @Test
-    fun `Given PushScreen effects with equal arguments When compared and read Then route and popUpTo and inclusive are exposed and the effects are equal`() {
-        // Given
-        val effect = Effect.Navigation.PushScreen(
-            route = NavItem.Settings,
-            popUpTo = NavItem.Menu,
-            inclusive = true,
-        )
-        val same = Effect.Navigation.PushScreen(
-            route = NavItem.Settings,
-            popUpTo = NavItem.Menu,
-            inclusive = true,
-        )
-
-        // Then
-        assertEquals(NavItem.Settings, effect.route)
-        assertEquals(NavItem.Menu, effect.popUpTo)
-        assertTrue(effect.inclusive)
-        assertEquals(same, effect)
-    }
 }

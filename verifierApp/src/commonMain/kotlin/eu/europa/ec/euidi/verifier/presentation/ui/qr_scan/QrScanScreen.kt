@@ -40,7 +40,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.content.ContentScreen
 import eu.europa.ec.euidi.verifier.presentation.component.content.ScreenNavigateAction
 import eu.europa.ec.euidi.verifier.presentation.component.content.ToolbarConfig
 import eu.europa.ec.euidi.verifier.presentation.component.extension.qrBorderCanvas
-import eu.europa.ec.euidi.verifier.presentation.component.utils.OneTimeLaunchedEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.OncePerViewModelEffect
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SIZE_EXTRA_SMALL
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SIZE_LARGE
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
@@ -87,7 +87,7 @@ internal fun QrScanScreen(
         )
     }
 
-    OneTimeLaunchedEffect {
+    OncePerViewModelEffect(viewModel) {
         val documents =
             navController.getFromPreviousBackStack<RequestedDocsHolder>(Constants.REQUESTED_DOCUMENTS)
         viewModel.setEvent(Event.Init(docs = documents?.items))

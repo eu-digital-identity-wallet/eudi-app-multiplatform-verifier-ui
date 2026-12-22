@@ -37,7 +37,20 @@ internal data class DocumentValidityDomain(
     val isDeviceSignatureValid: Boolean?,
     val isIssuerSignatureValid: Boolean?,
     val isDataIntegrityIntact: Boolean?,
+    val isWithinValidityPeriod: Boolean,
+    val revocationStatus: RevocationStatusDomain,
     val signed: Instant?,
     val validFrom: Instant?,
     val validUntil: Instant?,
 )
+
+/**
+ * What the status list of the issuer says about a document. [NOT_KNOWN] covers a document that
+ * refers to no list, a list that cannot be read or verified and a status that the app does not know.
+ */
+internal enum class RevocationStatusDomain {
+    VALID,
+    REVOKED,
+    SUSPENDED,
+    NOT_KNOWN
+}

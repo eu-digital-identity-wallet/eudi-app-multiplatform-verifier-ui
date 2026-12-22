@@ -41,6 +41,8 @@ internal abstract class MviViewModel<Event : UiEvent, State : UiState, Effect : 
     private val _effect: Channel<Effect> = Channel()
     val effect = _effect.receiveAsFlow()
 
+    private var hasRunOnce = false
+
     init {
         subscribeEvents()
     }
@@ -66,6 +68,16 @@ internal abstract class MviViewModel<Event : UiEvent, State : UiState, Effect : 
      */
     fun setEvent(event: Event) {
         viewModelScope.launch { _event.emit(event) }
+    }
+
+    /**
+     * Runs [block] only the first time that it is called on this instance.
+     */
+    fun runOncePerInstance(block: () -> Unit) {
+        if (!hasRunOnce) {
+            hasRunOnce = true
+            block()
+        }
     }
 
     /**
