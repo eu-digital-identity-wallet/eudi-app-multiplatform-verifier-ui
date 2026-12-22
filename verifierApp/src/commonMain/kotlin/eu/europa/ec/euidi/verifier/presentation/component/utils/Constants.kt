@@ -61,6 +61,9 @@ internal const val DEFAULT_ICON_SIZE = 24
 /** Value 80 */
 internal const val DEFAULT_BIG_ICON_SIZE = 80
 
+/** Value 32 */
+internal const val ICON_SIZE_32 = 32
+
 /** Value 40 */
 internal const val ICON_SIZE_40 = 40
 

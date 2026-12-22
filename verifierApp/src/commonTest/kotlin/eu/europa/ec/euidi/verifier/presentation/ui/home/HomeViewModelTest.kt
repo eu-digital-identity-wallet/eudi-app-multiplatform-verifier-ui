@@ -47,15 +47,37 @@ class HomeViewModelTest : MviViewModelTest() {
         mainContentData = ListItemMainContentDataUi.Text("Create request")
     )
 
+    private val upcomingScanStep = ListItemDataUi(
+        itemId = "scan",
+        mainContentData = ListItemMainContentDataUi.Text("Scan later")
+    )
+
+    private val currentScanStep = ListItemDataUi(
+        itemId = "scan",
+        mainContentData = ListItemMainContentDataUi.Text("Scan now")
+    )
+
+    private val docs = listOf(TestData.pidFullRequestedDocument)
+
+    private val formattedButton = buttonData.copy(
+        mainContentData = ListItemMainContentDataUi.Text("Full PID")
+    )
+
     private fun homeInteractor(): HomeInteractor = mock<HomeInteractor>(MockMode.autoUnit) {
         every { getScreenTitle() } returns "Home"
         every { getDefaultMainButtonData() } returns buttonData
+        every { getScanStepData(hasRequestedDocs = false) } returns upcomingScanStep
+    }
+
+    private fun homeInteractorWithDocs(): HomeInteractor = homeInteractor().also { interactor ->
+        every { interactor.getScanStepData(hasRequestedDocs = true) } returns currentScanStep
+        everySuspend { interactor.formatMainButtonData(docs, buttonData) } returns formattedButton
     }
 
     //region OnResume
 
     @Test
-    fun `Given a view model When OnResume is received without documents Then the title and the default main button are loaded`() = runTest(testDispatcher) {
+    fun `Given a view model When OnResume is received without documents Then the title and both steps are loaded with their default data`() = runTest(testDispatcher) {
         // Given
         val viewModel = HomeViewModel(homeInteractor())
 
@@ -66,25 +88,17 @@ class HomeViewModelTest : MviViewModelTest() {
         val state = viewModel.uiState.value
         assertEquals("Home", state.screenTitle)
         assertEquals(buttonData, state.mainButtonData)
+        assertEquals(upcomingScanStep, state.scanStepData)
         assertFalse(state.isLoading)
         assertTrue(state.requestedDocs.isEmpty())
-        assertFalse(state.isStickyButtonEnabled)
+        assertFalse(state.isScanStepEnabled)
     }
 
     @Test
-    fun `Given requested documents When OnResume is received Then the main button is formatted and the sticky button is enabled`() =
+    fun `Given requested documents When OnResume is received Then the main button is formatted and scanning is the current step and can be tapped`() =
         runTest(testDispatcher) {
             // Given
-            val docs = listOf(TestData.pidFullRequestedDocument)
-            val formattedButton = buttonData.copy(
-                mainContentData = ListItemMainContentDataUi.Text("Full PID")
-            )
-            val interactor = mock<HomeInteractor>(MockMode.autoUnit) {
-                every { getScreenTitle() } returns "Home"
-                every { getDefaultMainButtonData() } returns buttonData
-                everySuspend { formatMainButtonData(docs, buttonData) } returns formattedButton
-            }
-            val viewModel = HomeViewModel(interactor)
+            val viewModel = HomeViewModel(homeInteractorWithDocs())
 
             // When
             viewModel.setEvent(Event.OnResume(docs = docs))
@@ -92,8 +106,9 @@ class HomeViewModelTest : MviViewModelTest() {
             // Then
             val state = viewModel.uiState.value
             assertEquals(docs, state.requestedDocs)
-            assertTrue(state.isStickyButtonEnabled)
+            assertTrue(state.isScanStepEnabled)
             assertEquals(formattedButton, state.mainButtonData)
+            assertEquals(currentScanStep, state.scanStepData)
             assertFalse(state.isLoading)
         }
 
@@ -104,15 +119,7 @@ class HomeViewModelTest : MviViewModelTest() {
     fun `Given a view model When it is resumed twice Then the default main button is fetched once and the second resume formats it`() =
         runTest(testDispatcher) {
             // Given
-            val docs = listOf(TestData.pidFullRequestedDocument)
-            val formattedButton = buttonData.copy(
-                mainContentData = ListItemMainContentDataUi.Text("Full PID")
-            )
-            val interactor = mock<HomeInteractor>(MockMode.autoUnit) {
-                every { getScreenTitle() } returns "Home"
-                every { getDefaultMainButtonData() } returns buttonData
-                everySuspend { formatMainButtonData(docs, buttonData) } returns formattedButton
-            }
+            val interactor = homeInteractorWithDocs()
             val viewModel = HomeViewModel(interactor)
 
             // When
@@ -123,6 +130,22 @@ class HomeViewModelTest : MviViewModelTest() {
             assertEquals(formattedButton, viewModel.uiState.value.mainButtonData)
             verify(exactly(1)) { interactor.getScreenTitle() }
             verify(exactly(1)) { interactor.getDefaultMainButtonData() }
+        }
+
+    @Test
+    fun `Given chosen documents When OnResume is received without documents Then both steps stay as they are`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = HomeViewModel(homeInteractorWithDocs())
+            viewModel.setEvent(Event.OnResume(docs = docs))
+            val stateWithDocs = viewModel.uiState.value
+
+            // When
+            viewModel.setEvent(Event.OnResume(docs = emptyList()))
+
+            // Then
+            assertEquals(docs, stateWithDocs.requestedDocs)
+            assertEquals(stateWithDocs, viewModel.uiState.value)
         }
 
     //endregion
@@ -163,20 +186,21 @@ class HomeViewModelTest : MviViewModelTest() {
     //region navigation effects
 
     @Test
-    fun `Given a view model When OnStickyButtonClicked is received Then it navigates to QR scan with the requested documents`() =
+    fun `Given chosen documents When OnTapToScanQrCode is received Then it navigates to QR scan with them`() =
         runTest(testDispatcher) {
             // Given
-            val viewModel = HomeViewModel(homeInteractor())
+            val viewModel = HomeViewModel(homeInteractorWithDocs())
+            viewModel.setEvent(Event.OnResume(docs = docs))
 
             viewModel.effect.test {
                 // When
-                viewModel.setEvent(Event.OnStickyButtonClicked)
+                viewModel.setEvent(Event.OnTapToScanQrCode)
 
                 // Then
                 assertEquals(
                     Effect.Navigation.SaveDocsToBackstackAndGoTo(
                         screen = NavItem.QrScan,
-                        requestedDocs = RequestedDocsHolder(items = emptyList())
+                        requestedDocs = RequestedDocsHolder(items = docs)
                     ),
                     awaitItem()
                 )
@@ -200,7 +224,7 @@ class HomeViewModelTest : MviViewModelTest() {
     }
 
     @Test
-    fun `Given a view model When OnTapToCreateRequest is received Then it navigates to the documents-to-request screen`() =
+    fun `Given a view model When OnTapToCreateRequest is received Then it navigates to the documents-to-request screen without documents`() =
         runTest(testDispatcher) {
             // Given
             val viewModel = HomeViewModel(homeInteractor())
@@ -214,6 +238,29 @@ class HomeViewModelTest : MviViewModelTest() {
                     Effect.Navigation.SaveDocsToBackstackAndGoTo(
                         screen = NavItem.DocToRequest,
                         requestedDocs = RequestedDocsHolder(items = emptyList())
+                    ),
+                    awaitItem()
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `Given chosen documents When OnTapToCreateRequest is received Then it navigates to the documents-to-request screen with them`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = HomeViewModel(homeInteractorWithDocs())
+            viewModel.setEvent(Event.OnResume(docs = docs))
+
+            viewModel.effect.test {
+                // When
+                viewModel.setEvent(Event.OnTapToCreateRequest)
+
+                // Then
+                assertEquals(
+                    Effect.Navigation.SaveDocsToBackstackAndGoTo(
+                        screen = NavItem.DocToRequest,
+                        requestedDocs = RequestedDocsHolder(items = docs)
                     ),
                     awaitItem()
                 )

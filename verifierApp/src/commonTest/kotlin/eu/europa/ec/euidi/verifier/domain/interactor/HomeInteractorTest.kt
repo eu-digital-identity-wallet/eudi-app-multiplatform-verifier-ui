@@ -27,14 +27,21 @@ import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eu.europa.ec.euidi.verifier.presentation.component.AppIcons
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
+import eu.europa.ec.euidi.verifier.presentation.component.ListItemLeadingContentDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemTrailingContentDataUi
+import eu.europa.ec.euidi.verifier.presentation.component.StepBadgeDataUi
+import eu.europa.ec.euidi.verifier.presentation.component.StepStatusUi
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eu.europa.ec.euidi.verifier.testutil.documentTypeResourceProvider
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
 import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.home_screen_main_button_description_default
+import eudiverifier.verifierapp.generated.resources.home_screen_main_button_description_selected
 import eudiverifier.verifierapp.generated.resources.home_screen_main_button_text_default
 import eudiverifier.verifierapp.generated.resources.home_screen_main_button_text_separator
+import eudiverifier.verifierapp.generated.resources.home_screen_scan_step_description
+import eudiverifier.verifierapp.generated.resources.home_screen_scan_step_text
 import eudiverifier.verifierapp.generated.resources.home_screen_title
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,6 +51,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class HomeInteractorTest {
 
@@ -85,7 +93,7 @@ class HomeInteractorTest {
     //region getDefaultMainButtonData
 
     @Test
-    fun `Given an interactor When the default main button data is requested twice Then it has the default text and the chevron icon and sequential ids`() =
+    fun `Given an interactor When the default main button data is requested twice Then it is the current step with the default texts and the chevron icon and sequential ids`() =
         runTest(StandardTestDispatcher()) {
             // Given
             val interactor = createInteractor()
@@ -99,6 +107,11 @@ class HomeInteractorTest {
             val main = item.mainContentData
             assertIs<ListItemMainContentDataUi.Text>(main)
             assertEquals("Home Screen main button text default", main.text)
+            assertEquals("Home Screen main button description default", item.supportingText)
+            assertEquals(
+                StepBadgeDataUi(number = 1, status = StepStatusUi.CURRENT),
+                item.stepBadgeData()
+            )
 
             val trailing = item.trailingContentData
             assertIs<ListItemTrailingContentDataUi.Icon>(trailing)
@@ -116,7 +129,7 @@ class HomeInteractorTest {
     //region formatMainButtonData
 
     @Test
-    fun `Given a base item and one requested document When the main button data is formatted Then the document name is shown with the chevron icon`() =
+    fun `Given a base item and one requested document When the main button data is formatted Then the step is done and shows the document name with the chevron icon`() =
         runTest(StandardTestDispatcher()) {
             // Given
             val interactor = createInteractor()
@@ -145,6 +158,11 @@ class HomeInteractorTest {
             val updatedMain = updated.mainContentData
             assertIs<ListItemMainContentDataUi.Text>(updatedMain)
             assertEquals("Full PID", updatedMain.text)
+            assertEquals("Home Screen main button description selected", updated.supportingText)
+            assertEquals(
+                StepBadgeDataUi(number = 1, status = StepStatusUi.DONE),
+                updated.stepBadgeData()
+            )
 
             val trailing = updated.trailingContentData
             assertIs<ListItemTrailingContentDataUi.Icon>(trailing)
@@ -185,6 +203,49 @@ class HomeInteractorTest {
 
     //endregion
 
+    //region getScanStepData
+
+    @Test
+    fun `Given no requested documents When the scan step is requested Then it is an upcoming step without an icon`() = runTest(StandardTestDispatcher()) {
+        // Given
+        val interactor = createInteractor()
+
+        // When
+        val item = interactor.getScanStepData(hasRequestedDocs = false)
+
+        // Then
+        val main = item.mainContentData
+        assertIs<ListItemMainContentDataUi.Text>(main)
+        assertEquals("Home Screen scan step text", main.text)
+        assertEquals("Home Screen scan step description", item.supportingText)
+        assertEquals(
+            StepBadgeDataUi(number = 2, status = StepStatusUi.UPCOMING),
+            item.stepBadgeData()
+        )
+        assertNull(item.trailingContentData)
+    }
+
+    @Test
+    fun `Given requested documents When the scan step is requested Then it is the current step with the scanner icon`() = runTest(StandardTestDispatcher()) {
+        // Given
+        val interactor = createInteractor()
+
+        // When
+        val item = interactor.getScanStepData(hasRequestedDocs = true)
+
+        // Then
+        assertEquals(
+            StepBadgeDataUi(number = 2, status = StepStatusUi.CURRENT),
+            item.stepBadgeData()
+        )
+
+        val trailing = item.trailingContentData
+        assertIs<ListItemTrailingContentDataUi.Icon>(trailing)
+        assertEquals(AppIcons.QrScanner, trailing.iconData)
+    }
+
+    //endregion
+
     //region closeApp
 
     @Test
@@ -214,9 +275,27 @@ class HomeInteractorTest {
             resourceProvider.getSharedString(Res.string.home_screen_main_button_text_default)
         } returns "Home Screen main button text default"
         every {
+            resourceProvider.getSharedString(Res.string.home_screen_main_button_description_default)
+        } returns "Home Screen main button description default"
+        every {
+            resourceProvider.getSharedString(Res.string.home_screen_main_button_description_selected)
+        } returns "Home Screen main button description selected"
+        every {
             resourceProvider.getSharedString(Res.string.home_screen_main_button_text_separator)
         } returns " ; "
+        every {
+            resourceProvider.getSharedString(Res.string.home_screen_scan_step_text)
+        } returns "Home Screen scan step text"
+        every {
+            resourceProvider.getSharedString(Res.string.home_screen_scan_step_description)
+        } returns "Home Screen scan step description"
         return resourceProvider
+    }
+
+    private fun ListItemDataUi.stepBadgeData(): StepBadgeDataUi {
+        val leading = leadingContentData
+        assertIs<ListItemLeadingContentDataUi.Step>(leading)
+        return leading.stepBadgeData
     }
 
     //endregion

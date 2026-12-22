@@ -45,13 +45,18 @@
     <string name="content_description_settings_icon">Settings</string>
     <string name="content_description_user_icon">User</string>
     <string name="content_description_error_icon">Error</string>
+    <string name="content_description_qr_scanner_icon">QR Scanner</string>
     <string name="content_description_image_or_placeholder_icon">Image or placeholder icon</string>
 
     <!-- Home -->
     <string name="home_screen_title">EUDI Proximity Verifier</string>
-    <string name="home_screen_sticky_bottom_text">Scan QR Code</string>
-    <string name="home_screen_main_button_text_default">Tap to create request</string>
+    <string name="home_screen_description">Check a document in person, in two steps.</string>
+    <string name="home_screen_main_button_text_default">Choose the documents</string>
+    <string name="home_screen_main_button_description_default">What to ask the holder for</string>
+    <string name="home_screen_main_button_description_selected">Tap to change</string>
     <string name="home_screen_main_button_text_separator">; </string>
+    <string name="home_screen_scan_step_text">Scan the QR code</string>
+    <string name="home_screen_scan_step_description">Shown in the holder's wallet</string>
 
     <!-- Menu -->
     <string name="menu_screen_title">Menu</string>

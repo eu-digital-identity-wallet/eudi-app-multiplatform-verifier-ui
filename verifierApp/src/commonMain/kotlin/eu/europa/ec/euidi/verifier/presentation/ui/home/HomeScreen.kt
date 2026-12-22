@@ -20,10 +20,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -43,15 +45,12 @@ import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.content.ContentScreen
 import eu.europa.ec.euidi.verifier.presentation.component.content.ScreenNavigateAction
 import eu.europa.ec.euidi.verifier.presentation.component.utils.LifecycleEffect
+import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_EXTRA_SMALL
+import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_LARGE
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_MEDIUM
 import eu.europa.ec.euidi.verifier.presentation.component.utils.SPACING_SMALL
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.ButtonType
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomConfig
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomType
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapIconButton
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapListItem
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
-import eu.europa.ec.euidi.verifier.presentation.component.wrap.rememberButtonConfig
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.navigation.getFromCurrentBackStack
 import eu.europa.ec.euidi.verifier.presentation.navigation.saveToCurrentBackStack
@@ -60,7 +59,7 @@ import eu.europa.ec.euidi.verifier.presentation.ui.home.HomeViewModelContract.Ev
 import eu.europa.ec.euidi.verifier.presentation.ui.home.HomeViewModelContract.State
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
-import eudiverifier.verifierapp.generated.resources.home_screen_sticky_bottom_text
+import eudiverifier.verifierapp.generated.resources.home_screen_description
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -71,6 +70,7 @@ internal fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backStackEntry = LocalLifecycleOwner.current
 
     ContentScreen(
         isLoading = state.isLoading,
@@ -79,15 +79,6 @@ internal fun HomeScreen(
         },
         navigatableAction = ScreenNavigateAction.NONE,
         onBack = { viewModel.setEvent(Event.OnBackClicked) },
-        stickyBottom = { stickyBottomPaddings ->
-            StickyBottomSection(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(stickyBottomPaddings),
-                enabled = state.isStickyButtonEnabled,
-                onClick = { viewModel.setEvent(Event.OnStickyButtonClicked) }
-            )
-        },
         contentErrorConfig = state.error,
     ) { padding ->
         Content(
@@ -95,7 +86,11 @@ internal fun HomeScreen(
             onEventSend = viewModel::setEvent,
             effectFlow = viewModel.effect,
             onNavigationRequested = { navigationEffect ->
-                handleNavigationEffect(navigationEffect, navController)
+                handleNavigationEffect(
+                    navigationEffect = navigationEffect,
+                    navController = navController,
+                    backStackEntry = backStackEntry
+                )
             },
             paddingValues = padding,
         )
@@ -103,7 +98,7 @@ internal fun HomeScreen(
     }
 
     LifecycleEffect(
-        lifecycleOwner = LocalLifecycleOwner.current,
+        lifecycleOwner = backStackEntry,
         lifecycleEvent = Lifecycle.Event.ON_RESUME
     ) {
         val documents = navController
@@ -134,10 +129,17 @@ private fun TopBar(
     }
 }
 
+/**
+ * Does nothing once this screen was left: it still takes taps while the next screen appears, and a
+ * second tap would open one more screen.
+ */
 private fun handleNavigationEffect(
     navigationEffect: Effect.Navigation,
     navController: NavController,
+    backStackEntry: LifecycleOwner,
 ) {
+    if (navController.currentBackStackEntry !== backStackEntry) return
+
     when (navigationEffect) {
         is Effect.Navigation.PushScreen -> {
             navController.navigate(route = navigationEffect.route)
@@ -154,31 +156,6 @@ private fun handleNavigationEffect(
 }
 
 @Composable
-private fun StickyBottomSection(
-    modifier: Modifier = Modifier,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(modifier = modifier) {
-        WrapStickyBottomContent(
-            stickyBottomModifier = Modifier.fillMaxWidth(),
-            stickyBottomConfig = StickyBottomConfig(
-                type = StickyBottomType.OneButton(
-                    config = rememberButtonConfig(
-                        type = ButtonType.PRIMARY,
-                        enabled = enabled,
-                        onClick = onClick,
-                        content = {
-                            Text(text = stringResource(Res.string.home_screen_sticky_bottom_text))
-                        }
-                    )
-                )
-            )
-        )
-    }
-}
-
-@Composable
 private fun Content(
     state: State,
     onEventSend: (Event) -> Unit,
@@ -190,22 +167,27 @@ private fun Content(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues),
+            .padding(paddingValues)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(SPACING_LARGE.dp),
     ) {
-        ScreenTitle(
+        ScreenHeader(
             title = state.screenTitle,
             modifier = Modifier.fillMaxWidth()
         )
 
-        state.mainButtonData?.let { safeMainButtonData ->
-            MainSection(
-                mainButtonData = safeMainButtonData,
-                modifier = Modifier.fillMaxSize(),
-                onTapToCreateRequest = {
-                    onEventSend(Event.OnTapToCreateRequest)
-                }
-            )
-        }
+        MainSection(
+            mainButtonData = state.mainButtonData,
+            scanStepData = state.scanStepData,
+            modifier = Modifier.fillMaxWidth(),
+            isScanStepEnabled = state.isScanStepEnabled,
+            onTapToCreateRequest = {
+                onEventSend(Event.OnTapToCreateRequest)
+            },
+            onTapToScanQrCode = {
+                onEventSend(Event.OnTapToScanQrCode)
+            }
+        )
     }
 
     LaunchedEffect(Unit) {
@@ -218,47 +200,71 @@ private fun Content(
 }
 
 @Composable
-private fun ScreenTitle(
+private fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    Text(
-        text = title,
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.titleLarge,
-    )
-}
-
-@Composable
-private fun MainSection(
-    mainButtonData: ListItemDataUi,
-    modifier: Modifier = Modifier,
-    onTapToCreateRequest: () -> Unit,
-) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(SPACING_EXTRA_SMALL.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        MainButton(
-            data = mainButtonData,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onTapToCreateRequest,
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = stringResource(Res.string.home_screen_description),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
 
 @Composable
-private fun MainButton(
+private fun MainSection(
+    mainButtonData: ListItemDataUi?,
+    scanStepData: ListItemDataUi?,
+    isScanStepEnabled: Boolean,
+    modifier: Modifier = Modifier,
+    onTapToCreateRequest: () -> Unit,
+    onTapToScanQrCode: () -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(SPACING_MEDIUM.dp),
+    ) {
+        mainButtonData?.let { safeMainButtonData ->
+            StepCard(
+                data = safeMainButtonData,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onTapToCreateRequest,
+            )
+        }
+
+        scanStepData?.let { safeScanStepData ->
+            StepCard(
+                data = safeScanStepData,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onTapToScanQrCode.takeIf { isScanStepEnabled },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepCard(
     modifier: Modifier = Modifier,
     data: ListItemDataUi,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     WrapListItem(
         modifier = modifier,
         item = data,
-        onItemClick = { onClick() },
+        onItemClick = onClick?.let { safeOnClick -> { safeOnClick() } },
         mainContentVerticalPadding = SPACING_MEDIUM.dp
     )
 }
