@@ -30,6 +30,7 @@ import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -182,6 +183,8 @@ internal class AndroidTransferController(
                                         )
                                     )
 
+                                } catch (e: CancellationException) {
+                                    throw e
                                 } catch (t: Throwable) {
                                     tryEmit(
                                         TransferStatus.Error(

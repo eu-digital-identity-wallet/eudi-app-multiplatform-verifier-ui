@@ -25,9 +25,12 @@ import eu.europa.ec.euidi.verifier.presentation.architecture.MviViewModel
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiEffect
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiEvent
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiState
+import eu.europa.ec.euidi.verifier.presentation.component.content.ContentErrorConfig
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
+import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.transfer_status_screen_error_disconnected
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_connected
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_connecting
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_device_engagement_completed
@@ -35,13 +38,16 @@ import eudiverifier.verifierapp.generated.resources.transfer_status_screen_statu
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_error
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_on_response_received
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_request_sent
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
 internal sealed interface TransferStatusViewModelContract {
     data class State(
         val isLoading: Boolean = false,
+        val error: ContentErrorConfig? = null,
         val requestedDocTypes: String? = null,
         val connectionStatus: String? = null,
         val requestedDocs: List<RequestedDocumentUi> = emptyList(),
@@ -68,6 +74,9 @@ internal sealed interface TransferStatusViewModelContract {
         data object OpenAppSettings : Effect
         sealed interface Navigation : Effect {
             data object GoBack : Navigation
+            data class NavigateToQrScanScreen(
+                val requestedDocs: RequestedDocsHolder,
+            ) : Navigation
             data class NavigateToShowDocumentsScreen(
                 val receivedDocuments: List<ReceivedDocumentUi>,
             ) : Navigation
@@ -80,6 +89,8 @@ internal class TransferStatusViewModel(
     private val resourceProvider: ResourceProvider,
     private val qrCode: String
 ) : MviViewModel<TransferStatusViewModelContract.Event, TransferStatusViewModelContract.State, TransferStatusViewModelContract.Effect>() {
+
+    private var transferJob: Job? = null
 
     override fun createInitialState(): TransferStatusViewModelContract.State =
         TransferStatusViewModelContract.State()
@@ -160,7 +171,12 @@ internal class TransferStatusViewModel(
         }
     }
 
+    /**
+     * Stops listening before it stops the connection, so that a transfer that the user ends is not
+     * reported as a failed one.
+     */
     private suspend fun stopProximity() {
+        transferJob?.cancel()
         setState {
             copy(
                 engagementStarted = false,
@@ -181,9 +197,12 @@ internal class TransferStatusViewModel(
 
             transferStatusInteractor.prepareConnection()
 
-            transferStatusInteractor.getConnectionStatus(
+            transferJob = transferStatusInteractor.getConnectionStatus(
                 docs = uiState.value.requestedDocs
-            ).onEach { status ->
+            ).transformWhile { status ->
+                emit(status)
+                !status.isFinal()
+            }.onEach { status ->
                 handleStatus(status)
             }.launchIn(viewModelScope)
 
@@ -191,7 +210,7 @@ internal class TransferStatusViewModel(
         }
     }
 
-    private fun handleStatus(status: TransferStatus) {
+    private suspend fun handleStatus(status: TransferStatus) {
         setState {
             copy(
                 connectionStatus = status.toUiMessage(resourceProvider)
@@ -199,15 +218,20 @@ internal class TransferStatusViewModel(
         }
 
         when (status) {
-            is TransferStatus.Error,
+            is TransferStatus.Error -> {
+                showError(message = status.message)
+            }
+
             is TransferStatus.Disconnected -> {
-                goBack()
+                showError(
+                    message = resourceProvider.getSharedString(
+                        Res.string.transfer_status_screen_error_disconnected
+                    )
+                )
             }
 
             is TransferStatus.OnResponseReceived -> {
-                viewModelScope.launch {
-                    showDocumentResults(receivedDocs = status.receivedDocs)
-                }
+                showDocumentResults(receivedDocs = status.receivedDocs)
             }
 
             else -> Unit
@@ -227,6 +251,43 @@ internal class TransferStatusViewModel(
         }
     }
 
+    /**
+     * The engagement stays marked as started: a QR code serves one transfer, so a retry starts from
+     * the scanner.
+     */
+    private fun showError(message: String) {
+        viewModelScope.launch {
+            transferStatusInteractor.stopConnection()
+        }
+        setState {
+            copy(
+                isLoading = false,
+                error = ContentErrorConfig(
+                    errorSubTitle = message,
+                    onCancel = {
+                        dismissErrorAndNavigate(
+                            TransferStatusViewModelContract.Effect.Navigation.GoBack
+                        )
+                    },
+                    onRetry = {
+                        dismissErrorAndNavigate(
+                            TransferStatusViewModelContract.Effect.Navigation.NavigateToQrScanScreen(
+                                requestedDocs = RequestedDocsHolder(items = requestedDocs)
+                            )
+                        )
+                    }
+                )
+            )
+        }
+    }
+
+    private fun dismissErrorAndNavigate(
+        navigation: TransferStatusViewModelContract.Effect.Navigation
+    ) {
+        setState { copy(error = null) }
+        setEffect { navigation }
+    }
+
     private fun goBack() {
         viewModelScope.launch {
             stopProximity()
@@ -234,6 +295,17 @@ internal class TransferStatusViewModel(
                 TransferStatusViewModelContract.Effect.Navigation.GoBack
             }
         }
+    }
+
+    private fun TransferStatus.isFinal(): Boolean = when (this) {
+        is TransferStatus.Error,
+        is TransferStatus.Disconnected,
+        is TransferStatus.OnResponseReceived -> true
+
+        is TransferStatus.Connected,
+        is TransferStatus.Connecting,
+        is TransferStatus.DeviceEngagementCompleted,
+        is TransferStatus.RequestSent -> false
     }
 
     private fun TransferStatus.toUiMessage(resourceProvider: ResourceProvider): String {
@@ -252,6 +324,6 @@ internal class TransferStatusViewModel(
             is TransferStatus.RequestSent -> Res.string.transfer_status_screen_status_request_sent
         }
 
-        return resourceProvider.getSharedString(resource, arguments)
+        return resourceProvider.getSharedString(resource, *arguments.toTypedArray())
     }
 }

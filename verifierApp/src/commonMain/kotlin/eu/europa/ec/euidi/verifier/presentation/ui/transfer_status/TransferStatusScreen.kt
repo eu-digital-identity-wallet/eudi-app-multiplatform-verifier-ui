@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -76,6 +77,7 @@ import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.navigation.NavItem
 import eu.europa.ec.euidi.verifier.presentation.navigation.getFromPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.navigation.saveToCurrentBackStack
+import eu.europa.ec.euidi.verifier.presentation.navigation.saveToPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Event.PermissionReceived
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
@@ -92,6 +94,7 @@ internal fun TransferStatusScreen(
     viewModel: TransferStatusViewModel
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backStackEntry = LocalLifecycleOwner.current
 
     ContentScreen(
         navigatableAction = ScreenNavigateAction.BACKABLE,
@@ -101,6 +104,7 @@ internal fun TransferStatusScreen(
         onBack = {
             viewModel.setEvent(TransferStatusViewModelContract.Event.OnBackClick)
         },
+        contentErrorConfig = state.error,
         stickyBottom = { stickyBottomPaddings ->
             StickyBottomSection(
                 modifier = Modifier
@@ -119,6 +123,7 @@ internal fun TransferStatusScreen(
             onNavigationRequested = { navigationEffect ->
                 handleNavigationEffect(
                     navController = navController,
+                    backStackEntry = backStackEntry,
                     navigationEffect = navigationEffect
                 )
             },
@@ -127,7 +132,7 @@ internal fun TransferStatusScreen(
         )
 
         LifecycleEffect(
-            lifecycleOwner = LocalLifecycleOwner.current,
+            lifecycleOwner = backStackEntry,
             lifecycleEvent = Lifecycle.Event.ON_RESUME
         ) {
             viewModel.setEvent(
@@ -146,12 +151,31 @@ internal fun TransferStatusScreen(
     }
 }
 
+/**
+ * Does nothing once this screen was left: its buttons still take taps while the next screen slides
+ * in, and going back again would leave that screen too.
+ */
 private fun handleNavigationEffect(
     navController: NavController,
+    backStackEntry: LifecycleOwner,
     navigationEffect: TransferStatusViewModelContract.Effect.Navigation
 ) {
+    if (navController.currentBackStackEntry !== backStackEntry) return
+
     when (navigationEffect) {
         is TransferStatusViewModelContract.Effect.Navigation.GoBack -> navController.popBackStack()
+
+        is TransferStatusViewModelContract.Effect.Navigation.NavigateToQrScanScreen -> {
+            navController.saveToPreviousBackStack<RequestedDocsHolder>(
+                key = Constants.REQUESTED_DOCUMENTS,
+                value = navigationEffect.requestedDocs
+            )
+            navController.navigate(route = NavItem.QrScan) {
+                popUpTo<NavItem.TransferStatus> {
+                    inclusive = true
+                }
+            }
+        }
 
         is TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen -> {
             navController.saveToCurrentBackStack<ReceivedDocsHolder>(

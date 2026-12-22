@@ -32,16 +32,21 @@ import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.interactor.TransferStatusInteractor
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.presentation.MviViewModelTest
+import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Effect
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Event
 import eu.europa.ec.euidi.verifier.testutil.TestData
+import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.transfer_status_screen_status_error
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TransferStatusViewModelTest : MviViewModelTest() {
@@ -57,6 +62,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
     }
 
     private fun resourceProvider(): ResourceProvider = mock {
+        every { getSharedString(any()) } calls { (resource: StringResource) -> resource.key }
         every { getSharedString(any(), *any()) } calls { (resource: StringResource) -> resource.key }
     }
 
@@ -64,6 +70,13 @@ class TransferStatusViewModelTest : MviViewModelTest() {
         interactor: TransferStatusInteractor = transferInteractor(),
         resourceProvider: ResourceProvider = resourceProvider(),
     ) = TransferStatusViewModel(interactor, resourceProvider, qrCode)
+
+    private fun failedTransferViewModel(): TransferStatusViewModel = viewModel(
+        interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Error("boom")))
+    ).apply {
+        setEvent(Event.Init(docs = docs))
+        setEvent(Event.StartProximity)
+    }
 
     //region Init
 
@@ -285,38 +298,137 @@ class TransferStatusViewModelTest : MviViewModelTest() {
         }
 
     @Test
-    fun `Given a connection that reports an error When StartProximity is received Then it navigates back`() = runTest(testDispatcher) {
-        // Given
-        val interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Error("boom")))
-        val viewModel = viewModel(interactor = interactor)
-        viewModel.setEvent(Event.Init(docs = docs))
+    fun `Given a connection that reports an error When StartProximity is received Then the error is shown and the connection is stopped`() =
+        runTest(testDispatcher) {
+            // Given
+            val interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Error("boom")))
+            val resourceProvider = resourceProvider()
+            val viewModel = viewModel(interactor = interactor, resourceProvider = resourceProvider)
+            viewModel.setEvent(Event.Init(docs = docs))
 
-        viewModel.effect.test {
-            // When
-            viewModel.setEvent(Event.StartProximity)
+            viewModel.effect.test {
+                // When
+                viewModel.setEvent(Event.StartProximity)
 
-            // Then
-            assertEquals(Effect.Navigation.GoBack, awaitItem())
-            cancelAndIgnoreRemainingEvents()
+                // Then
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertEquals("boom", viewModel.uiState.value.error?.errorSubTitle)
+            assertFalse(viewModel.uiState.value.isLoading)
+            verify(exactly(1)) {
+                resourceProvider.getSharedString(
+                    Res.string.transfer_status_screen_status_error,
+                    "boom"
+                )
+            }
+            verifySuspend(exactly(1)) { interactor.stopConnection() }
         }
-    }
 
     @Test
-    fun `Given a connection that reports a disconnect When StartProximity is received Then it navigates back`() = runTest(testDispatcher) {
-        // Given
-        val interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Disconnected))
-        val viewModel = viewModel(interactor = interactor)
-        viewModel.setEvent(Event.Init(docs = docs))
+    fun `Given a connection that reports a disconnect When StartProximity is received Then an error tells that no response was sent`() =
+        runTest(testDispatcher) {
+            // Given
+            val interactor = transferInteractor(statusFlow = flowOf(TransferStatus.Disconnected))
+            val viewModel = viewModel(interactor = interactor)
+            viewModel.setEvent(Event.Init(docs = docs))
 
-        viewModel.effect.test {
             // When
             viewModel.setEvent(Event.StartProximity)
 
             // Then
-            assertEquals(Effect.Navigation.GoBack, awaitItem())
-            cancelAndIgnoreRemainingEvents()
+            assertEquals(
+                "transfer_status_screen_error_disconnected",
+                viewModel.uiState.value.error?.errorSubTitle
+            )
+            verifySuspend(exactly(1)) { interactor.stopConnection() }
         }
-    }
+
+    @Test
+    fun `Given a failed transfer When its error is cancelled Then the error is cleared and it navigates back`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = failedTransferViewModel()
+
+            viewModel.effect.test {
+                // When
+                viewModel.uiState.value.error?.onCancel?.invoke()
+
+                // Then
+                assertNull(viewModel.uiState.value.error)
+                assertEquals(Effect.Navigation.GoBack, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `Given a failed transfer When it is retried Then the error is cleared and it navigates to the scanner with the requested documents`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = failedTransferViewModel()
+
+            viewModel.effect.test {
+                // When
+                viewModel.uiState.value.error?.onRetry?.invoke()
+
+                // Then
+                assertNull(viewModel.uiState.value.error)
+                assertEquals(
+                    Effect.Navigation.NavigateToQrScanScreen(
+                        requestedDocs = RequestedDocsHolder(items = docs)
+                    ),
+                    awaitItem()
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    /**
+     * The screen asks for the permissions again each time it comes back to the front.
+     */
+    @Test
+    fun `Given a failed transfer When the permissions are granted again Then no new transfer starts with the used QR code`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = failedTransferViewModel()
+
+            viewModel.effect.test {
+                // When
+                viewModel.setEvent(Event.PermissionReceived(denied = false))
+
+                // Then
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `Given a wallet that disconnects after its response When StartProximity is received Then only the response is handled`() =
+        runTest(testDispatcher) {
+            // Given
+            val interactor = transferInteractor(
+                statusFlow = flowOf(
+                    TransferStatus.OnResponseReceived(ReceivedDocumentsDomain(documents = emptyList())),
+                    TransferStatus.Disconnected,
+                )
+            )
+            everySuspend { interactor.transformToReceivedDocumentsUi(any(), any()) } returns emptyList()
+            val viewModel = viewModel(interactor = interactor)
+            viewModel.setEvent(Event.Init(docs = docs))
+
+            viewModel.effect.test {
+                // When
+                viewModel.setEvent(Event.StartProximity)
+
+                // Then
+                assertEquals(
+                    Effect.Navigation.NavigateToShowDocumentsScreen(receivedDocuments = emptyList()),
+                    awaitItem()
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertNull(viewModel.uiState.value.error)
+        }
 
     @Test
     fun `Given a connection that reports a received response When StartProximity is received Then it navigates to the show-documents screen`() =
@@ -370,10 +482,12 @@ class TransferStatusViewModelTest : MviViewModelTest() {
     //region back / cancel
 
     @Test
-    fun `Given a view model When OnCancelClick is received Then it navigates back and the connection is stopped`() = runTest(testDispatcher) {
+    fun `Given a running transfer When OnCancelClick is received Then it navigates back and the connection is stopped`() = runTest(testDispatcher) {
         // Given
-        val interactor = transferInteractor()
+        val interactor = transferInteractor(statusFlow = MutableStateFlow(TransferStatus.Connected))
         val viewModel = viewModel(interactor = interactor)
+        viewModel.setEvent(Event.Init(docs = docs))
+        viewModel.setEvent(Event.StartProximity)
 
         viewModel.effect.test {
             // When
@@ -383,8 +497,39 @@ class TransferStatusViewModelTest : MviViewModelTest() {
             assertEquals(Effect.Navigation.GoBack, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
+        assertFalse(viewModel.uiState.value.engagementStarted)
+        assertFalse(viewModel.uiState.value.isLoading)
         verifySuspend(exactly(1)) { interactor.stopConnection() }
     }
+
+    /**
+     * The controller can still report that the check of the response was interrupted.
+     */
+    @Test
+    fun `Given a transfer that reports an error once it is stopped When OnCancelClick is received Then no error is shown`() =
+        runTest(testDispatcher) {
+            // Given
+            val statuses = MutableStateFlow<TransferStatus>(TransferStatus.RequestSent)
+            val interactor = transferInteractor(statusFlow = statuses)
+            everySuspend { interactor.stopConnection() } calls {
+                statuses.value = TransferStatus.Error("stopped")
+            }
+            val viewModel = viewModel(interactor = interactor)
+            viewModel.setEvent(Event.Init(docs = docs))
+            viewModel.setEvent(Event.StartProximity)
+
+            viewModel.effect.test {
+                // When
+                viewModel.setEvent(Event.OnCancelClick)
+
+                // Then
+                assertEquals(Effect.Navigation.GoBack, awaitItem())
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertNull(viewModel.uiState.value.error)
+            verifySuspend(exactly(1)) { interactor.stopConnection() }
+        }
 
     @Test
     fun `Given a view model When OnBackClick is received Then it navigates back`() = runTest(testDispatcher) {
