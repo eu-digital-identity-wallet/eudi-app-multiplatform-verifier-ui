@@ -29,6 +29,9 @@ import org.multipaz.mdoc.response.DeviceResponseParser
 /**
  * Maps the wallet's response to the documents that the app shows.
  *
+ * A response can hold several documents of the same type, so each document is matched with its
+ * claims and its checks by position. The library lists all three in the same order.
+ *
  * @param resourceProvider Provides the texts for the values of the claims.
  * @param isDocumentTrusted Tells whether the issuer of the given document is trusted.
  */
@@ -37,22 +40,21 @@ internal suspend fun DeviceResponse.toReceivedDocumentsDomain(
     isDocumentTrusted: suspend (document: DeviceResponseParser.Document) -> Boolean
 ): ReceivedDocumentsDomain = coroutineScope {
     val receivedDocuments = deviceResponse.documents
-        .zip(documentsClaims)
-        .map { (parserDoc, claimsDoc) ->
+        .mapIndexed { index, document ->
             async {
-                val validity = documentsValidity.find { it.docType == claimsDoc.docType }
+                val validity = documentsValidity[index]
 
                 ReceivedDocumentDomain(
-                    isTrusted = isDocumentTrusted(parserDoc),
-                    docType = claimsDoc.docType,
-                    claims = claimsDoc.flattenedClaims(resourceProvider),
+                    isTrusted = isDocumentTrusted(document),
+                    docType = document.docType,
+                    claims = documentsClaims[index].flattenedClaims(resourceProvider),
                     validity = DocumentValidityDomain(
-                        isDeviceSignatureValid = validity?.isDeviceSignatureValid,
-                        isIssuerSignatureValid = validity?.isIssuerSignatureValid,
-                        isDataIntegrityIntact = validity?.isDataIntegrityIntact,
-                        signed = validity?.msoValidity?.signed,
-                        validFrom = validity?.msoValidity?.validFrom,
-                        validUntil = validity?.msoValidity?.validUntil,
+                        isDeviceSignatureValid = validity.isDeviceSignatureValid,
+                        isIssuerSignatureValid = validity.isIssuerSignatureValid,
+                        isDataIntegrityIntact = validity.isDataIntegrityIntact,
+                        signed = validity.msoValidity.signed,
+                        validFrom = validity.msoValidity.validFrom,
+                        validUntil = validity.msoValidity.validUntil,
                     )
                 )
             }

@@ -120,6 +120,26 @@ class DeviceResponseExtensionsTest {
         }
 
     @Test
+    fun `Given two documents of the same type and only the second one altered When they are mapped Then each has its own claims and the result of its own checks`() =
+        runTest {
+            // Given
+            val response = deviceResponse(pid, pid.copy(alteredClaim = "given_name"))
+
+            // When
+            val result = response.toReceivedDocumentsDomain(resourceProvider) { true }
+
+            // Then
+            assertEquals(
+                listOf<Boolean?>(true, false),
+                result.documents.map { it.validity.isDataIntegrityIntact }
+            )
+            assertEquals(
+                listOf("John", "altered"),
+                result.documents.map { it.claims.getValue(ClaimItem("given_name")) }
+            )
+        }
+
+    @Test
     fun `Given a response with a trusted and an untrusted document When it is mapped Then each document has its own answer in the order of the response`() =
         runTest {
             // Given
