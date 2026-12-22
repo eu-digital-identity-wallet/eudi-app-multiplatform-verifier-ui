@@ -21,7 +21,6 @@ import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 internal sealed class SettingsItemUi {
     data class CategoryHeader(
         val title: String,
-        val description: String? = null,
     ) : SettingsItemUi()
 
     data class CategoryItem(

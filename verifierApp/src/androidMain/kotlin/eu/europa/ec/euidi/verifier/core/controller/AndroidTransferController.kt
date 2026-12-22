@@ -23,9 +23,9 @@ import eu.europa.ec.eudi.verifier.core.EudiVerifierConfig
 import eu.europa.ec.eudi.verifier.core.request.DeviceRequest
 import eu.europa.ec.eudi.verifier.core.request.DocRequest
 import eu.europa.ec.eudi.verifier.core.statium.DocumentStatusResolver
-import eu.europa.ec.eudi.verifier.core.transfer.TransferConfig
 import eu.europa.ec.eudi.verifier.core.transfer.TransferEvent
 import eu.europa.ec.eudi.verifier.core.transfer.TransferManager
+import eu.europa.ec.euidi.verifier.core.extension.configureQrOverBle
 import eu.europa.ec.euidi.verifier.core.extension.createDocumentStatusResolver
 import eu.europa.ec.euidi.verifier.core.extension.toReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -42,9 +42,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import org.multipaz.mdoc.connectionmethod.MdocConnectionMethod
-import org.multipaz.mdoc.connectionmethod.MdocConnectionMethodBle
-import org.multipaz.util.UUID
 import java.io.ByteArrayInputStream
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
@@ -105,22 +102,11 @@ internal class AndroidTransferController(
     }
 
     override fun initializeTransferManager(
-        bleCentralClientMode: Boolean,
-        blePeripheralServerMode: Boolean,
         useL2Cap: Boolean,
         clearBleCache: Boolean
     ) {
-        val connectionMethods = listOf<MdocConnectionMethod>(
-            MdocConnectionMethodBle(
-                supportsPeripheralServerMode = blePeripheralServerMode,
-                supportsCentralClientMode = bleCentralClientMode,
-                peripheralServerModeUuid = UUID.randomUUID(),
-                centralClientModeUuid = UUID.randomUUID()
-            )
-        )
-
         transferManager = eudiVerifier.createTransferManager {
-            addEngagementMethod(TransferConfig.EngagementMethod.QR, connectionMethods)
+            configureQrOverBle(useL2Cap = useL2Cap, clearBleCache = clearBleCache)
         }
 
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

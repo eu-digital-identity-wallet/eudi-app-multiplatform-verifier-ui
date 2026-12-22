@@ -31,8 +31,6 @@ internal interface TransferController {
     )
 
     fun initializeTransferManager(
-        bleCentralClientMode: Boolean,
-        blePeripheralServerMode: Boolean,
         useL2Cap: Boolean,
         clearBleCache: Boolean
     )

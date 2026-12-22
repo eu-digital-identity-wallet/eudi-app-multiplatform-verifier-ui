@@ -196,8 +196,6 @@ class TransferStatusInteractorTest {
                 transferController = transferController,
                 dataStoreController = dataStore(
                     stored = mapOf(
-                        PrefKey.BLE_CENTRAL_CLIENT to false,
-                        PrefKey.BLE_PERIPHERAL_SERVER to true,
                         PrefKey.USE_L2CAP to true,
                         PrefKey.CLEAR_BLE_CACHE to true,
                     )
@@ -221,8 +219,6 @@ class TransferStatusInteractorTest {
             }
             verify(exactly(1)) {
                 transferController.initializeTransferManager(
-                    bleCentralClientMode = false,
-                    blePeripheralServerMode = true,
                     useL2Cap = true,
                     clearBleCache = true
                 )
@@ -230,7 +226,7 @@ class TransferStatusInteractorTest {
         }
 
     /**
-     * Defaults baked into the interactor (BLE modes on, L2CAP/clear-cache off).
+     * Defaults baked into the interactor (L2CAP and clear-cache off).
      */
     @Test
     fun `Given no stored settings When the connection is prepared Then the transfer manager is initialised with the defaults`() =
@@ -248,8 +244,6 @@ class TransferStatusInteractorTest {
             // Then
             verify(exactly(1)) {
                 transferController.initializeTransferManager(
-                    bleCentralClientMode = true,
-                    blePeripheralServerMode = true,
                     useL2Cap = false,
                     clearBleCache = false
                 )

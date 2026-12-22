@@ -144,9 +144,5 @@ class DataStoreControllerTest {
             listOf(PrefKey.USE_L2CAP, PrefKey.CLEAR_BLE_CACHE),
             controller.getRetrievalOptionsPrefs()
         )
-        assertEquals(
-            listOf(PrefKey.BLE_CENTRAL_CLIENT, PrefKey.BLE_PERIPHERAL_SERVER),
-            controller.getRetrievalMethodPrefs()
-        )
     }
 }

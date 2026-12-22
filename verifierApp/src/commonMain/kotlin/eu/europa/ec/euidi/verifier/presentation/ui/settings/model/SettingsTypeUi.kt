@@ -18,12 +18,6 @@ package eu.europa.ec.euidi.verifier.presentation.ui.settings.model
 
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
 import eudiverifier.verifierapp.generated.resources.Res
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_description_selected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_description_unselected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_central_client_title
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_description_selected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_description_unselected
-import eudiverifier.verifierapp.generated.resources.settings_screen_item_ble_peripheral_server_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_description_selected
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_description_unselected
 import eudiverifier.verifierapp.generated.resources.settings_screen_item_clear_ble_title
@@ -72,19 +66,5 @@ internal sealed class SettingsTypeUi(
         titleRes = Res.string.settings_screen_item_clear_ble_title,
         selectedDescriptionRes = Res.string.settings_screen_item_clear_ble_description_selected,
         unselectedDescriptionRes = Res.string.settings_screen_item_clear_ble_description_unselected,
-    )
-
-    data object BleCentralClient : SettingsTypeUi(
-        prefKey = PrefKey.BLE_CENTRAL_CLIENT,
-        titleRes = Res.string.settings_screen_item_ble_central_client_title,
-        selectedDescriptionRes = Res.string.settings_screen_item_ble_central_client_description_selected,
-        unselectedDescriptionRes = Res.string.settings_screen_item_ble_central_client_description_unselected,
-    )
-
-    data object BlePeripheralServer : SettingsTypeUi(
-        prefKey = PrefKey.BLE_PERIPHERAL_SERVER,
-        titleRes = Res.string.settings_screen_item_ble_peripheral_server_title,
-        selectedDescriptionRes = Res.string.settings_screen_item_ble_peripheral_server_description_selected,
-        unselectedDescriptionRes = Res.string.settings_screen_item_ble_peripheral_server_description_unselected,
     )
 }

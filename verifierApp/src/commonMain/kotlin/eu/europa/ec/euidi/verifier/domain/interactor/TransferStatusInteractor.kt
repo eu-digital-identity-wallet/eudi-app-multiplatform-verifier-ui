@@ -96,8 +96,6 @@ internal class TransferStatusInteractorImpl(
             revocationCheckTimeout = configProvider.revocationCheckTimeout
         )
         transferController.initializeTransferManager(
-            bleCentralClientMode = getSettingsValue(PrefKey.BLE_CENTRAL_CLIENT, true),
-            blePeripheralServerMode = getSettingsValue(PrefKey.BLE_PERIPHERAL_SERVER, true),
             useL2Cap = getSettingsValue(PrefKey.USE_L2CAP, false),
             clearBleCache = getSettingsValue(PrefKey.CLEAR_BLE_CACHE, false)
         )

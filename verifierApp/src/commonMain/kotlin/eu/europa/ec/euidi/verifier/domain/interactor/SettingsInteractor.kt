@@ -27,8 +27,6 @@ import eu.europa.ec.euidi.verifier.presentation.component.wrap.SwitchDataUi
 import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsItemUi
 import eu.europa.ec.euidi.verifier.presentation.ui.settings.model.SettingsTypeUi
 import eudiverifier.verifierapp.generated.resources.Res
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_description
-import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_methods_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_category_data_retrieval_options_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_category_general_title
 import eudiverifier.verifierapp.generated.resources.settings_screen_title
@@ -59,47 +57,15 @@ internal class SettingsInteractorImpl(
         .getRetrievalOptionsPrefs()
         .toSettingsTypeUi()
 
-    private val retrievalMethodPrefs = dataStoreController
-        .getRetrievalMethodPrefs()
-        .toSettingsTypeUi()
-
     /**
      * Toggles the boolean value of a preference.
-     *
-     * If the preference is a retrieval method and the new value is `false` (i.e., the method is being disabled),
-     * this function will first check if any other retrieval method is still active. If no other retrieval
-     * method is active, the preference will not be toggled, ensuring at least one retrieval method
-     * remains active.
      *
      * @param key The [PrefKey] of the preference to toggle.
      */
     override suspend fun togglePrefBoolean(key: PrefKey) {
         withContext(dispatcher) {
             val currentValue = getPrefBoolean(key)
-            val newValue = !currentValue
-
-            val isRetrievalMethodPref = retrievalMethodPrefs.find {
-                it.prefKey == key
-            } != null
-
-            if (isRetrievalMethodPref && !newValue) {
-                val isAnyOtherRetrievalMethodActive = retrievalMethodPrefs
-                    .mapNotNull {
-                        if (it.prefKey == key)
-                            null
-                        else
-                            getPrefBoolean(it.prefKey)
-                    }.any {
-                        it
-                    }
-
-                if (isAnyOtherRetrievalMethodActive) {
-                    dataStoreController.putBoolean(key, newValue)
-                } else
-                    return@withContext
-            } else {
-                dataStoreController.putBoolean(key, newValue)
-            }
+            dataStoreController.putBoolean(key, !currentValue)
         }
     }
 
@@ -112,24 +78,17 @@ internal class SettingsInteractorImpl(
     override suspend fun getSettingsItemsUi(): List<SettingsItemUi> {
         return withContext(dispatcher) {
             val all: List<SettingsTypeUi> =
-                generalPrefs + retrievalOptionsPrefs + retrievalMethodPrefs
+                generalPrefs + retrievalOptionsPrefs
 
             val preferences: Map<PrefKey, Boolean> = all
                 .map { it.prefKey }
                 .distinct()
-                .associateWith {
-
-                    val defaultValue: Boolean? =
-                        retrievalMethodPrefs.find { pref -> it == pref.prefKey }?.let { true }
-
-                    getPrefBoolean(it, defaultValue)
-                }
+                .associateWith { getPrefBoolean(it) }
 
             buildList {
                 addAll(
                     buildSection(
                         headerTitle = Res.string.settings_screen_category_general_title,
-                        headerDesc = null,
                         sectionItems = generalPrefs,
                         preferences = preferences
                     )
@@ -137,16 +96,7 @@ internal class SettingsInteractorImpl(
                 addAll(
                     buildSection(
                         headerTitle = Res.string.settings_screen_category_data_retrieval_options_title,
-                        headerDesc = null,
                         sectionItems = retrievalOptionsPrefs,
-                        preferences = preferences
-                    )
-                )
-                addAll(
-                    buildSection(
-                        headerTitle = Res.string.settings_screen_category_data_retrieval_methods_title,
-                        headerDesc = Res.string.settings_screen_category_data_retrieval_methods_description,
-                        sectionItems = retrievalMethodPrefs,
                         preferences = preferences
                     )
                 )
@@ -156,7 +106,6 @@ internal class SettingsInteractorImpl(
 
     private fun buildSection(
         headerTitle: StringResource,
-        headerDesc: StringResource?,
         sectionItems: List<SettingsTypeUi>,
         preferences: Map<PrefKey, Boolean>
     ): List<SettingsItemUi> {
@@ -164,8 +113,7 @@ internal class SettingsInteractorImpl(
             // header
             add(
                 SettingsItemUi.CategoryHeader(
-                    title = resourceProvider.getSharedString(headerTitle),
-                    description = headerDesc?.let { resourceProvider.getSharedString(it) }
+                    title = resourceProvider.getSharedString(headerTitle)
                 )
             )
 
@@ -206,8 +154,6 @@ internal class SettingsInteractorImpl(
                 PrefKey.RETAIN_DATA -> SettingsTypeUi.RetainData
                 PrefKey.USE_L2CAP -> SettingsTypeUi.UseL2Cap
                 PrefKey.CLEAR_BLE_CACHE -> SettingsTypeUi.ClearBleCache
-                PrefKey.BLE_CENTRAL_CLIENT -> SettingsTypeUi.BleCentralClient
-                PrefKey.BLE_PERIPHERAL_SERVER -> SettingsTypeUi.BlePeripheralServer
             }
         }
     }
@@ -221,7 +167,7 @@ internal class SettingsInteractorImpl(
      * @param key The [PrefKey] of the preference to retrieve.
      * @return The boolean value of the preference, or `false` if not found.
      */
-    private suspend fun getPrefBoolean(key: PrefKey, defaultValue: Boolean? = null): Boolean {
-        return dataStoreController.getBoolean(key, defaultValue) ?: false
+    private suspend fun getPrefBoolean(key: PrefKey): Boolean {
+        return dataStoreController.getBoolean(key) ?: false
     }
 }

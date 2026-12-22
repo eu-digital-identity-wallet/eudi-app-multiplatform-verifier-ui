@@ -32,8 +32,6 @@ internal class IosTransferController : TransferController {
     }
 
     override fun initializeTransferManager(
-        bleCentralClientMode: Boolean,
-        blePeripheralServerMode: Boolean,
         useL2Cap: Boolean,
         clearBleCache: Boolean
     ) {
