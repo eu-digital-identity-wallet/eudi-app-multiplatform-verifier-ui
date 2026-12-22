@@ -49,10 +49,7 @@ import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapCard
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapListItems
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.rememberButtonConfig
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocsHolder
-import eu.europa.ec.euidi.verifier.presentation.navigation.getFromPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentUi
-import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.generic_ok
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_document_header
@@ -103,15 +100,7 @@ internal fun ShowDocumentsScreen(
         )
 
         OncePerViewModelEffect(viewModel) {
-            navController
-                .getFromPreviousBackStack<ReceivedDocsHolder>(Constants.RECEIVED_DOCUMENTS)
-                ?.let { docsHolder ->
-                    viewModel.setEvent(
-                        ShowDocumentViewModelContract.Event.Init(
-                            items = docsHolder.items,
-                        )
-                    )
-                }
+            viewModel.setEvent(ShowDocumentViewModelContract.Event.Init)
         }
     }
 }

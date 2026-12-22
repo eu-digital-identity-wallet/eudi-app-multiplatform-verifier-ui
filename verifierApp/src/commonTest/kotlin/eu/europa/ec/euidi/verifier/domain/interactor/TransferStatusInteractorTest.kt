@@ -27,6 +27,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode.Companion.exactly
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.controller.TransferController
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -66,6 +67,7 @@ class TransferStatusInteractorTest {
         resourceProvider: ResourceProvider = stringResourceProvider(),
         uuidProvider: UuidProvider = sequentialUuidProvider(),
         transferController: TransferController = transferController(),
+        receivedDocumentsController: ReceivedDocumentsController = mock(MockMode.autoUnit),
         dataStoreController: DataStoreController = dataStore(),
         configProvider: ConfigProvider = configProvider(),
     ): TransferStatusInteractor {
@@ -74,6 +76,7 @@ class TransferStatusInteractorTest {
             resourceProvider = resourceProvider,
             uuidProvider = uuidProvider,
             transferController = transferController,
+            receivedDocumentsController = receivedDocumentsController,
             dataStoreController = dataStoreController,
             configProvider = configProvider,
             dispatcher = dispatcher
@@ -181,6 +184,27 @@ class TransferStatusInteractorTest {
 
             // Then
             assertTrue(result.isEmpty())
+        }
+
+    //endregion
+
+    //region setReceivedDocuments
+
+    @Test
+    fun `Given received documents When they are set Then the controller keeps them`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val receivedDocumentsController = mock<ReceivedDocumentsController>(MockMode.autoUnit)
+            val interactor = createInteractor(
+                receivedDocumentsController = receivedDocumentsController
+            )
+            val documents = listOf(TestData.pidReceivedDocument)
+
+            // When
+            interactor.setReceivedDocuments(documents)
+
+            // Then
+            verify(exactly(1)) { receivedDocumentsController.setReceivedDocuments(documents) }
         }
 
     //endregion

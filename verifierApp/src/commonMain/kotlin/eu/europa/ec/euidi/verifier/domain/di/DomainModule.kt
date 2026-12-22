@@ -18,6 +18,7 @@ package eu.europa.ec.euidi.verifier.domain.di
 
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PlatformController
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.controller.TransferController
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
@@ -70,7 +71,8 @@ internal val domainModule = module {
     factory<ShowDocumentsInteractor> {
         ShowDocumentsInteractorImpl(
             get<ResourceProvider>(),
-            get<UuidProvider>()
+            get<UuidProvider>(),
+            get<ReceivedDocumentsController>()
         )
     }
 
@@ -79,6 +81,7 @@ internal val domainModule = module {
             get<ResourceProvider>(),
             get<UuidProvider>(),
             get<TransferController>(),
+            get<ReceivedDocumentsController>(),
             get<DataStoreController>(),
             get<ConfigProvider>()
         )

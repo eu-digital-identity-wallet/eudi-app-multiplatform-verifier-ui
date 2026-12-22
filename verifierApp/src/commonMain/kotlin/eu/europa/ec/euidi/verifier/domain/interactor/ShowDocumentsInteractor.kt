@@ -16,6 +16,7 @@
 
 package eu.europa.ec.euidi.verifier.domain.interactor
 
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eu.europa.ec.euidi.verifier.domain.transformer.UiTransformer.toListItemDataUi
@@ -30,6 +31,8 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
 internal interface ShowDocumentsInteractor {
+    fun takeReceivedDocuments(): List<ReceivedDocumentUi>?
+
     suspend fun transformToUiItems(
         items: List<ReceivedDocumentUi>
     ): List<DocumentUi>
@@ -40,8 +43,12 @@ internal interface ShowDocumentsInteractor {
 internal class ShowDocumentsInteractorImpl(
     private val resourceProvider: ResourceProvider,
     private val uuidProvider: UuidProvider,
+    private val receivedDocumentsController: ReceivedDocumentsController,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ShowDocumentsInteractor {
+
+    override fun takeReceivedDocuments(): List<ReceivedDocumentUi>? =
+        receivedDocumentsController.takeReceivedDocuments()
 
     override suspend fun transformToUiItems(
         items: List<ReceivedDocumentUi>

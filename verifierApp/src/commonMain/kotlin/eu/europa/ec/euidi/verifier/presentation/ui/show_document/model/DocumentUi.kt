@@ -24,8 +24,6 @@ import eu.europa.ec.euidi.verifier.domain.model.DocumentValidityDomain
 import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
-import eu.europa.ec.euidi.verifier.presentation.utils.CommonParcelable
-import eu.europa.ec.euidi.verifier.presentation.utils.CommonParcelize
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_data_integrity_intact
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_device_signature_valid
@@ -59,7 +57,6 @@ internal data class DocumentUi(
     val validityInfo: List<ListItemDataUi>,
 )
 
-@CommonParcelize
 internal data class DocumentValidityUi(
     val isIssuerTrusted: Boolean,
     val isDeviceSignatureValid: Boolean,
@@ -70,7 +67,7 @@ internal data class DocumentValidityUi(
     val signed: String?,
     val validFrom: String?,
     val validUntil: String?,
-) : CommonParcelable
+)
 
 internal fun DocumentValidityDomain.toUi(isIssuerTrusted: Boolean): DocumentValidityUi {
     return DocumentValidityUi(

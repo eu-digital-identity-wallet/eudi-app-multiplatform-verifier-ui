@@ -22,7 +22,6 @@ import eu.europa.ec.euidi.verifier.presentation.architecture.MviViewModel
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiEffect
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiEvent
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiState
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.navigation.NavItem
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentUi
 import kotlinx.coroutines.launch
@@ -35,10 +34,7 @@ internal sealed interface ShowDocumentViewModelContract {
     ) : UiState
 
     sealed interface Event : UiEvent {
-        data class Init(
-            val items: List<ReceivedDocumentUi>
-        ) : Event
-
+        data object Init : Event
         data object OnDoneClick : Event
         data object OnBackClick : Event
     }
@@ -63,6 +59,16 @@ internal class ShowDocumentsViewModel(
     override fun handleEvent(event: ShowDocumentViewModelContract.Event) {
         when (event) {
             is ShowDocumentViewModelContract.Event.Init -> {
+                val receivedDocuments = interactor.takeReceivedDocuments()
+
+                if (receivedDocuments == null) {
+                    popTo(
+                        route = NavItem.Home,
+                        inclusive = false
+                    )
+                    return
+                }
+
                 viewModelScope.launch {
                     setState {
                         copy(
@@ -72,7 +78,7 @@ internal class ShowDocumentsViewModel(
 
                     val title = interactor.getScreenTitle()
                     val transformedItems = interactor.transformToUiItems(
-                        items = event.items
+                        items = receivedDocuments
                     )
 
                     setState {

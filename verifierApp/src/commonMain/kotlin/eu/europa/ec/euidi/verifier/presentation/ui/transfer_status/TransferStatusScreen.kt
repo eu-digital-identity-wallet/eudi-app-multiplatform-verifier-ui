@@ -72,11 +72,9 @@ import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomConfi
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.StickyBottomType
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapCard
 import eu.europa.ec.euidi.verifier.presentation.component.wrap.WrapStickyBottomContent
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.navigation.NavItem
 import eu.europa.ec.euidi.verifier.presentation.navigation.getFromPreviousBackStack
-import eu.europa.ec.euidi.verifier.presentation.navigation.saveToCurrentBackStack
 import eu.europa.ec.euidi.verifier.presentation.navigation.saveToPreviousBackStack
 import eu.europa.ec.euidi.verifier.presentation.ui.transfer_status.TransferStatusViewModelContract.Event.PermissionReceived
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
@@ -178,12 +176,6 @@ private fun handleNavigationEffect(
         }
 
         is TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen -> {
-            navController.saveToCurrentBackStack<ReceivedDocsHolder>(
-                key = Constants.RECEIVED_DOCUMENTS,
-                value = ReceivedDocsHolder(
-                    items = navigationEffect.receivedDocuments,
-                )
-            )
             navController.navigate(NavItem.ShowDocuments)
         }
     }

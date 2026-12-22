@@ -18,6 +18,7 @@ package eu.europa.ec.euidi.verifier.domain.interactor
 
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.controller.TransferController
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
@@ -44,6 +45,8 @@ internal interface TransferStatusInteractor {
         receivedDocuments: List<ReceivedDocumentDomain>,
     ): List<ReceivedDocumentUi>
 
+    fun setReceivedDocuments(documents: List<ReceivedDocumentUi>)
+
     suspend fun prepareConnection()
 
     fun startEngagement(qrCode: String)
@@ -63,6 +66,7 @@ internal class TransferStatusInteractorImpl(
     private val resourceProvider: ResourceProvider,
     private val uuidProvider: UuidProvider,
     private val transferController: TransferController,
+    private val receivedDocumentsController: ReceivedDocumentsController,
     private val dataStoreController: DataStoreController,
     private val configProvider: ConfigProvider,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
@@ -87,6 +91,10 @@ internal class TransferStatusInteractorImpl(
                 )
             }
         }
+    }
+
+    override fun setReceivedDocuments(documents: List<ReceivedDocumentUi>) {
+        receivedDocumentsController.setReceivedDocuments(documents)
     }
 
     override suspend fun prepareConnection() {

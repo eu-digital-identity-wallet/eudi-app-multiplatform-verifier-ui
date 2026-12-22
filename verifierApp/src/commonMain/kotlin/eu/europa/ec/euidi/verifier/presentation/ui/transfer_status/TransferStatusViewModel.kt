@@ -27,7 +27,6 @@ import eu.europa.ec.euidi.verifier.presentation.architecture.UiEffect
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiEvent
 import eu.europa.ec.euidi.verifier.presentation.architecture.UiState
 import eu.europa.ec.euidi.verifier.presentation.component.content.ContentErrorConfig
-import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocsHolder
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.utils.Constants
@@ -79,9 +78,7 @@ internal sealed interface TransferStatusViewModelContract {
             data class NavigateToQrScanScreen(
                 val requestedDocs: RequestedDocsHolder,
             ) : Navigation
-            data class NavigateToShowDocumentsScreen(
-                val receivedDocuments: List<ReceivedDocumentUi>,
-            ) : Navigation
+            data object NavigateToShowDocumentsScreen : Navigation
         }
     }
 }
@@ -256,10 +253,10 @@ internal class TransferStatusViewModel(
             receivedDocuments = receivedDocs.documents
         )
 
+        transferStatusInteractor.setReceivedDocuments(transformedDocuments)
+
         setEffect {
-            TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen(
-                receivedDocuments = transformedDocuments,
-            )
+            TransferStatusViewModelContract.Effect.Navigation.NavigateToShowDocumentsScreen
         }
     }
 

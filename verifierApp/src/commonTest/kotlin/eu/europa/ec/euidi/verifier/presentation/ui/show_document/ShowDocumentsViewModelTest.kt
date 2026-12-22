@@ -18,10 +18,12 @@ package eu.europa.ec.euidi.verifier.presentation.ui.show_document
 
 import app.cash.turbine.test
 import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
 import eu.europa.ec.euidi.verifier.domain.interactor.ShowDocumentsInteractor
 import eu.europa.ec.euidi.verifier.presentation.MviViewModelTest
+import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.navigation.NavItem
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.ShowDocumentViewModelContract.Effect
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.ShowDocumentViewModelContract.Event
@@ -44,7 +46,10 @@ class ShowDocumentsViewModelTest : MviViewModelTest() {
         validityInfo = emptyList()
     )
 
-    private fun showDocumentsInteractor(): ShowDocumentsInteractor = mock {
+    private fun showDocumentsInteractor(
+        documents: List<ReceivedDocumentUi>? = receivedDocs
+    ): ShowDocumentsInteractor = mock {
+        every { takeReceivedDocuments() } returns documents
         everySuspend { getScreenTitle() } returns "Documents"
         everySuspend { transformToUiItems(receivedDocs) } returns listOf(documentUi)
     }
@@ -55,13 +60,34 @@ class ShowDocumentsViewModelTest : MviViewModelTest() {
         val viewModel = ShowDocumentsViewModel(showDocumentsInteractor())
 
         // When
-        viewModel.setEvent(Event.Init(items = receivedDocs))
+        viewModel.setEvent(Event.Init)
 
         // Then
         val state = viewModel.uiState.value
         assertEquals("Documents", state.screenTitle)
         assertEquals(listOf(documentUi), state.items)
         assertFalse(state.isLoading)
+    }
+
+    /**
+     * Android restored the screen after the process had ended, so the documents are gone.
+     */
+    @Test
+    fun `Given no received documents When Init is received Then it pops to the home screen`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = ShowDocumentsViewModel(showDocumentsInteractor(documents = null))
+
+        viewModel.effect.test {
+            // When
+            viewModel.setEvent(Event.Init)
+
+            // Then
+            assertEquals(
+                Effect.Navigation.PopTo(route = NavItem.Home, inclusive = false),
+                awaitItem()
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

@@ -17,9 +17,11 @@
 package eu.europa.ec.euidi.verifier.domain.interactor
 
 import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
@@ -28,6 +30,7 @@ import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentValidityUi
+import eu.europa.ec.euidi.verifier.testutil.TestData
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.document_type_pid
@@ -52,14 +55,38 @@ class ShowDocumentsInteractorTest {
     private fun TestScope.createInteractor(
         resourceProvider: ResourceProvider = stringResourceProvider(),
         uuidProvider: UuidProvider = sequentialUuidProvider(),
+        receivedDocumentsController: ReceivedDocumentsController = mock(),
     ): ShowDocumentsInteractor {
         val dispatcher = coroutineContext[ContinuationInterceptor] as CoroutineDispatcher
         return ShowDocumentsInteractorImpl(
             resourceProvider = resourceProvider,
             uuidProvider = uuidProvider,
+            receivedDocumentsController = receivedDocumentsController,
             dispatcher = dispatcher
         )
     }
+
+    //region takeReceivedDocuments
+
+    @Test
+    fun `Given received documents When they are taken Then the documents of the controller are returned`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val documents = listOf(TestData.pidReceivedDocument)
+            val interactor = createInteractor(
+                receivedDocumentsController = mock {
+                    every { takeReceivedDocuments() } returns documents
+                }
+            )
+
+            // When
+            val result = interactor.takeReceivedDocuments()
+
+            // Then
+            assertEquals(documents, result)
+        }
+
+    //endregion
 
     //region getScreenTitle
 

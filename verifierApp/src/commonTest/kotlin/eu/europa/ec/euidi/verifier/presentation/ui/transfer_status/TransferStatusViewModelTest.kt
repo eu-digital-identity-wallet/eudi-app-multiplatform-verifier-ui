@@ -485,7 +485,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
 
                 // Then
                 assertEquals(
-                    Effect.Navigation.NavigateToShowDocumentsScreen(receivedDocuments = emptyList()),
+                    Effect.Navigation.NavigateToShowDocumentsScreen,
                     awaitItem()
                 )
                 cancelAndIgnoreRemainingEvents()
@@ -494,7 +494,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
         }
 
     @Test
-    fun `Given a connection that reports a received response When StartProximity is received Then it navigates to the show-documents screen`() =
+    fun `Given a connection that reports a received response When StartProximity is received Then its documents are kept in memory and it navigates to the show-documents screen`() =
         runTest(testDispatcher) {
             // Given
             val receivedUi = listOf(TestData.pidReceivedDocument)
@@ -516,11 +516,12 @@ class TransferStatusViewModelTest : MviViewModelTest() {
 
                 // Then
                 assertEquals(
-                    Effect.Navigation.NavigateToShowDocumentsScreen(receivedDocuments = receivedUi),
+                    Effect.Navigation.NavigateToShowDocumentsScreen,
                     awaitItem()
                 )
                 cancelAndIgnoreRemainingEvents()
             }
+            verify(exactly(1)) { interactor.setReceivedDocuments(receivedUi) }
         }
 
     @Test
