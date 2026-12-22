@@ -121,6 +121,7 @@ internal object TestData {
     val pidReceivedDocument = ReceivedDocumentUi(
         id = "doc-1",
         documentType = AttestationType.Pid,
+        isRequested = true,
         documentValidity = validDocumentValidityUi,
     )
     // endregion

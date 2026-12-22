@@ -60,6 +60,7 @@ internal class ShowDocumentsInteractorImpl(
                 DocumentUi(
                     id = document.id,
                     docType = document.documentType.docType,
+                    isRequested = document.isRequested,
                     uiClaims = claimsUi,
                     validityInfo = document.documentValidity.toListItems(
                         resourceProvider = resourceProvider,

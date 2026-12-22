@@ -127,6 +127,46 @@ class TransferStatusInteractorTest {
         }
 
     @Test
+    fun `Given a document of an unknown type When it is transformed to a UI model Then it is returned under its own type`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = emptyList(),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain.copy(docType = "org.example.unknown")
+                )
+            )
+
+            // Then
+            assertEquals(
+                listOf("org.example.unknown"),
+                result.map { it.documentType.docType }
+            )
+        }
+
+    @Test
+    fun `Given a requested document and one that was not requested When they are transformed to UI models Then only the first one is marked as requested`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val interactor = createInteractor()
+
+            // When
+            val result = interactor.transformToReceivedDocumentsUi(
+                requestedDocuments = listOf(TestData.pidFullRequestedDocument),
+                receivedDocuments = listOf(
+                    TestData.pidReceivedDocumentDomain,
+                    TestData.pidReceivedDocumentDomain.copy(docType = AttestationType.Mdl.docType),
+                )
+            )
+
+            // Then
+            assertEquals(listOf(true, false), result.map { it.isRequested })
+        }
+
+    @Test
     fun `Given no received documents When they are transformed to UI models Then an empty list is returned`() =
         runTest(StandardTestDispatcher()) {
             // Given

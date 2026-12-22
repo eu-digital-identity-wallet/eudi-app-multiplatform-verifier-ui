@@ -66,6 +66,7 @@ internal class ConfigProviderImpl(private val platformController: PlatformContro
             AttestationType.Pid -> listOf(DocumentMode.FULL, DocumentMode.CUSTOM)
             AttestationType.Mdl -> listOf(DocumentMode.FULL, DocumentMode.CUSTOM)
             AttestationType.EmployeeId -> listOf(DocumentMode.FULL, DocumentMode.CUSTOM)
+            is AttestationType.Other -> emptyList()
         }
     }
 

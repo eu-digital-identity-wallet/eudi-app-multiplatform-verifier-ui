@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ShowDocumentsInteractorTest {
@@ -103,6 +104,7 @@ class ShowDocumentsInteractorTest {
             val document = ReceivedDocumentUi(
                 id = "doc-1",
                 documentType = AttestationType.Pid,
+                isRequested = false,
                 claims = mapOf(ClaimItem("given_name") to "John"),
                 documentValidity = DocumentValidityUi(
                     isIssuerTrusted = true,
@@ -124,6 +126,7 @@ class ShowDocumentsInteractorTest {
 
             assertEquals("doc-1", documentUi.id)
             assertEquals(AttestationType.Pid.docType, documentUi.docType)
+            assertFalse(documentUi.isRequested)
 
             assertEquals(1, documentUi.uiClaims.size)
             assertEquals("uuid-0", documentUi.uiClaims.single().itemId)

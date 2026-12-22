@@ -33,6 +33,7 @@ internal data class ReceivedDocsHolder(
 internal data class ReceivedDocumentUi(
     val id: String,
     val documentType: AttestationType,
+    val isRequested: Boolean,
     val claims: Map<ClaimItem, ClaimValue> = emptyMap(),
     val documentValidity: DocumentValidityUi,
 ) : CommonParcelable

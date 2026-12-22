@@ -46,6 +46,7 @@ import kotlin.time.Instant
 internal data class DocumentUi(
     val id: String,
     val docType: String,
+    val isRequested: Boolean,
     val uiClaims: List<ListItemDataUi>,
     val validityInfo: List<ListItemDataUi>,
 )

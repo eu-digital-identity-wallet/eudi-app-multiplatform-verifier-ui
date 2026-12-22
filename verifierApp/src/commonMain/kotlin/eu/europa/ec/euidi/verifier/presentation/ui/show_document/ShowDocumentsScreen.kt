@@ -56,6 +56,7 @@ import eu.europa.ec.euidi.verifier.presentation.utils.Constants
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.generic_ok
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_document_header
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_document_not_requested
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_num_of_docs_description
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_title
 import kotlinx.coroutines.flow.Flow
@@ -236,6 +237,14 @@ private fun DocumentDetails(
             },
             style = MaterialTheme.typography.labelLarge
         )
+
+        if (!document.isRequested) {
+            Text(
+                text = stringResource(Res.string.show_documents_screen_document_not_requested),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
 
         WrapListItems(
             modifier = Modifier.fillMaxWidth(),

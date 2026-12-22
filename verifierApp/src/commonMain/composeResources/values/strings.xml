@@ -98,6 +98,7 @@
     <string name="show_documents_screen_num_of_docs_description">Number of documents returned</string>
     <string name="show_documents_screen_address_description">Address</string>
     <string name="show_documents_screen_document_header">Doctype</string>
+    <string name="show_documents_screen_document_not_requested">This document was not requested</string>
     <string name="show_documents_screen_item_boolean_true_readable_value">yes</string>
     <string name="show_documents_screen_item_boolean_false_readable_value">no</string>
     <string name="show_documents_screen_item_gender_male">Male</string>

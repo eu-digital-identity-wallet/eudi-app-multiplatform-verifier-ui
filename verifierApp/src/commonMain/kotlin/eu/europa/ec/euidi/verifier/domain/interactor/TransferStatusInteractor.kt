@@ -77,6 +77,9 @@ internal class TransferStatusInteractorImpl(
                 ReceivedDocumentUi(
                     id = uuidProvider.provideUuid(),
                     documentType = getAttestationTypeFromDocType(docType = receivedDoc.docType),
+                    isRequested = requestedDocuments.any {
+                        it.documentType.docType == receivedDoc.docType
+                    },
                     claims = receivedDoc.claims,
                     documentValidity = receivedDoc.validity.toUi(
                         isIssuerTrusted = receivedDoc.isTrusted

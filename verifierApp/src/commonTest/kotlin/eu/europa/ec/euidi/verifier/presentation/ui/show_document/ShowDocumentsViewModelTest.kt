@@ -39,6 +39,7 @@ class ShowDocumentsViewModelTest : MviViewModelTest() {
     private val documentUi = DocumentUi(
         id = "doc-1",
         docType = "pid",
+        isRequested = true,
         uiClaims = emptyList(),
         validityInfo = emptyList()
     )

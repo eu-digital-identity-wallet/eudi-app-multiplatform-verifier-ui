@@ -56,6 +56,15 @@ internal sealed interface AttestationType : CommonParcelable {
             get() = "eu.europa.ec.eudi.employee.1"
     }
 
+    /**
+     * A type that the app does not support. The app never requests it, but a wallet can return it.
+     */
+    data class Other(override val docType: String) : AttestationType {
+
+        override val namespace: String
+            get() = docType
+    }
+
     companion object {
         fun AttestationType.getDisplayName(
             resourceProvider: ResourceProvider
@@ -64,6 +73,7 @@ internal sealed interface AttestationType : CommonParcelable {
                 Pid -> resourceProvider.getSharedString(Res.string.document_type_pid)
                 Mdl -> resourceProvider.getSharedString(Res.string.document_type_mdl)
                 EmployeeId -> resourceProvider.getSharedString(Res.string.document_type_employee_id)
+                is Other -> docType
             }
         }
 
@@ -72,7 +82,7 @@ internal sealed interface AttestationType : CommonParcelable {
                 Pid.docType -> Pid
                 Mdl.docType -> Mdl
                 EmployeeId.docType -> EmployeeId
-                else -> throw IllegalArgumentException("Unknown docType: $docType")
+                else -> Other(docType = docType)
             }
         }
     }
