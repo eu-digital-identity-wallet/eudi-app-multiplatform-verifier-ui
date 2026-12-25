@@ -124,6 +124,8 @@
     <string name="document_type_pid">PID</string>
     <string name="document_type_mdl">mDL</string>
     <string name="document_type_employee_id">Employee ID</string>
+    <string name="document_mode_full">Full</string>
+    <string name="document_mode_custom">Custom</string>
 
     <!-- Document Claim Translations -->
     <string name="pid_family_name">Family Name(s)</string>

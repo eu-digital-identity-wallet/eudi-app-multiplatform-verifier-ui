@@ -147,7 +147,7 @@ internal class TransferStatusInteractorImpl(
 
         val parts = docs.map { doc ->
             val displayName = doc.documentType.getDisplayName(resourceProvider)
-            "${doc.mode.displayName} $displayName"
+            "${resourceProvider.getSharedString(doc.mode.displayNameRes)} $displayName"
         }
 
         return parts.joinToString(separator = "; ")

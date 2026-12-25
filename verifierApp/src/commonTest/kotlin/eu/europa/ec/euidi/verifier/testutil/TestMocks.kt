@@ -23,6 +23,8 @@ import dev.mokkery.mock
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.core.provider.UuidProvider
 import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.document_mode_custom
+import eudiverifier.verifierapp.generated.resources.document_mode_full
 import eudiverifier.verifierapp.generated.resources.document_type_employee_id
 import eudiverifier.verifierapp.generated.resources.document_type_mdl
 import eudiverifier.verifierapp.generated.resources.document_type_pid
@@ -46,9 +48,11 @@ internal fun sequentialUuidProvider(): UuidProvider {
 }
 
 /**
- * A [ResourceProvider] mock that maps the document-type display-name resources to short labels
- * ("PID", "MDL", "Employee ID"). Tests that need additional strings can stub them on the returned
- * mock, e.g. `documentTypeResourceProvider().apply { every { getSharedString(...) } returns ... }`.
+ * A [ResourceProvider] mock that maps the display-name resources of the document types and modes to
+ * short labels ("PID", "MDL", "Employee ID", "All data", "Some data"). The labels of the modes
+ * differ from the names of the enum, so a test fails when a name is shown instead of its text.
+ * Tests that need additional strings can stub them on the returned mock, e.g.
+ * `documentTypeResourceProvider().apply { every { getSharedString(...) } returns ... }`.
  */
 internal fun documentTypeResourceProvider(): ResourceProvider {
     val resourceProvider = mock<ResourceProvider>()
@@ -57,5 +61,7 @@ internal fun documentTypeResourceProvider(): ResourceProvider {
     every {
         resourceProvider.getSharedString(Res.string.document_type_employee_id)
     } returns "Employee ID"
+    every { resourceProvider.getSharedString(Res.string.document_mode_full) } returns "All data"
+    every { resourceProvider.getSharedString(Res.string.document_mode_custom) } returns "Some data"
     return resourceProvider
 }

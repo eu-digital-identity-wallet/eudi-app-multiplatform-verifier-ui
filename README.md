@@ -224,7 +224,7 @@ override val supportedDocuments = SupportedDocuments(
 - the type name as `document_type_*` (used by `getDisplayName()`);
 - one entry per claim, keyed `<type>_<claim>` — the type's display name lowercased with spaces replaced by `_` (e.g. `pid_family_name`, `employee_id_country_code`). `UiTransformer.getClaimTranslation()` resolves this key and falls back to the raw claim label when it is missing.
 
-Document modes themselves (`FULL`, `CUSTOM`) are defined in [DocumentMode.kt](verifierApp/src/commonMain/kotlin/eu/europa/ec/euidi/verifier/domain/config/model/DocumentMode.kt); `getDocumentModes()` only chooses which a type offers.
+Document modes themselves (`FULL`, `CUSTOM`) are defined in [DocumentMode.kt](verifierApp/src/commonMain/kotlin/eu/europa/ec/euidi/verifier/domain/config/model/DocumentMode.kt), with their names as `document_mode_*` in the same `strings.xml`; `getDocumentModes()` only chooses which a type offers.
 
 ### Trust anchors
 

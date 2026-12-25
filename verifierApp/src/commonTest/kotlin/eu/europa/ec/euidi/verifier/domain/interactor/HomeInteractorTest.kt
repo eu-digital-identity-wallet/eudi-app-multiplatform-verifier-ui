@@ -157,7 +157,7 @@ class HomeInteractorTest {
 
             val updatedMain = updated.mainContentData
             assertIs<ListItemMainContentDataUi.Text>(updatedMain)
-            assertEquals("Full PID", updatedMain.text)
+            assertEquals("All data PID", updatedMain.text)
             assertEquals("Home Screen main button description selected", updated.supportingText)
             assertEquals(
                 StepBadgeDataUi(number = 1, status = StepStatusUi.DONE),
@@ -198,7 +198,7 @@ class HomeInteractorTest {
 
             // Then
             val updatedMain = updated.mainContentData as ListItemMainContentDataUi.Text
-            assertEquals("Full PID ; Custom MDL", updatedMain.text)
+            assertEquals("All data PID ; Some data MDL", updatedMain.text)
         }
 
     //endregion

@@ -129,7 +129,7 @@ internal class DocumentsToRequestInteractorImpl(
             val filtered = documents.filter {
                 it.documentType.getDisplayName(resourceProvider).contains(query, ignoreCase = true)
                         || it.modes.any { mode ->
-                    mode.displayName.contains(
+                    resourceProvider.getSharedString(mode.displayNameRes).contains(
                         query,
                         ignoreCase = true
                     )

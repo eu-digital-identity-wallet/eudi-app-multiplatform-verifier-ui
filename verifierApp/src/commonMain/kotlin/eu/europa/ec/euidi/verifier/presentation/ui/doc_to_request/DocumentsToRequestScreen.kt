@@ -247,11 +247,12 @@ internal fun SupportedDocumentContentCard(
                     it.id == supportedDoc.id && it.mode == mode
                 }
 
+                val modeName = stringResource(mode.displayNameRes)
                 val label = when (supportedDoc.documentType) {
                     is AttestationType.Pid,
-                    AttestationType.Mdl -> "${mode.displayName} ${supportedDoc.id}"
+                    AttestationType.Mdl -> "$modeName ${supportedDoc.id}"
 
-                    else -> mode.displayName
+                    else -> modeName
                 }
 
                 WrapChip(

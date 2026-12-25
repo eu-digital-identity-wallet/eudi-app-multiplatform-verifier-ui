@@ -336,7 +336,7 @@ class TransferStatusInteractorTest {
             val result = interactor.getRequestData(docs)
 
             // Then
-            assertEquals("Requesting: Full PID; Custom MDL", result)
+            assertEquals("Requesting: All data PID; Some data MDL", result)
         }
 
     @Test
