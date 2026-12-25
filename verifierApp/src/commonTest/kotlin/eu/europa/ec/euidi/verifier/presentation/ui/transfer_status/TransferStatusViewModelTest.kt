@@ -18,6 +18,8 @@ package eu.europa.ec.euidi.verifier.presentation.ui.transfer_status
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -55,10 +57,12 @@ class TransferStatusViewModelTest : MviViewModelTest() {
 
     private val qrCode = "mdoc:test"
     private val docs = listOf(TestData.pidFullRequestedDocument)
+    private val permissions = listOf(Permission.BLUETOOTH_LE)
 
     private fun transferInteractor(
         statusFlow: Flow<TransferStatus> = flowOf()
     ): TransferStatusInteractor = mock(MockMode.autoUnit) {
+        every { getRequiredPermissions() } returns permissions
         everySuspend { getRequestData(any()) } returns "Requesting: Full PID"
         everySuspend { getConnectionStatus(any()) } returns statusFlow
     }
@@ -113,7 +117,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
                 viewModel.setEvent(Event.RequestPermissions)
 
                 // Then
-                assertEquals(Effect.RequestPermissions, awaitItem())
+                assertEquals(Effect.RequestPermissions(permissions), awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
             assertTrue(viewModel.uiState.value.permissionsRequestInProgress)
@@ -130,7 +134,7 @@ class TransferStatusViewModelTest : MviViewModelTest() {
                 viewModel.setEvent(Event.RequestPermissions)
 
                 // Then
-                assertEquals(Effect.RequestPermissions, awaitItem())
+                assertEquals(Effect.RequestPermissions(permissions), awaitItem())
 
                 // When
                 viewModel.setEvent(Event.RequestPermissions)
@@ -326,6 +330,24 @@ class TransferStatusViewModelTest : MviViewModelTest() {
                 )
             }
             verifySuspend(exactly(1)) { interactor.stopConnection() }
+        }
+
+    @Test
+    fun `Given a transfer that is not available When StartProximity is received Then the error offers no retry`() =
+        runTest(testDispatcher) {
+            // Given
+            val notAvailable = TransferStatus.Error(message = "not available", canRetry = false)
+            val viewModel = viewModel(
+                interactor = transferInteractor(statusFlow = flowOf(notAvailable))
+            )
+            viewModel.setEvent(Event.Init(docs = docs))
+
+            // When
+            viewModel.setEvent(Event.StartProximity)
+
+            // Then
+            assertEquals("not available", viewModel.uiState.value.error?.errorSubTitle)
+            assertNull(viewModel.uiState.value.error?.onRetry)
         }
 
     @Test

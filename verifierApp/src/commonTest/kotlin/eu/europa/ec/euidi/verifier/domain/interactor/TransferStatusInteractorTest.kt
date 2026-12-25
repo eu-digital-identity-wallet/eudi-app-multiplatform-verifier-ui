@@ -16,6 +16,8 @@
 
 package eu.europa.ec.euidi.verifier.domain.interactor
 
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -350,6 +352,26 @@ class TransferStatusInteractorTest {
 
             // Then
             assertEquals("Requesting: ", result)
+        }
+
+    //endregion
+
+    //region getRequiredPermissions
+
+    @Test
+    fun `Given a transfer that needs permissions When they are read Then they are those of the transfer controller`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val required = listOf(Permission.BLUETOOTH_LE)
+            val transferController = transferController()
+            every { transferController.requiredPermissions } returns required
+            val interactor = createInteractor(transferController = transferController)
+
+            // When
+            val permissions = interactor.getRequiredPermissions()
+
+            // Then
+            assertEquals<List<Permission>>(required, permissions)
         }
 
     //endregion

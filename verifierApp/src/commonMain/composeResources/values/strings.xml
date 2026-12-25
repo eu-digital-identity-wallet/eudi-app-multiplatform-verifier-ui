@@ -112,6 +112,7 @@
     <string name="transfer_status_screen_request_status">Status: </string>
     <string name="transfer_status_screen_no_permissions">One or more permissions are missing \n Tap here to go to App's Settings</string>
     <string name="transfer_status_screen_error_disconnected">The wallet disconnected before it sent its response</string>
+    <string name="transfer_status_screen_error_not_available_on_ios">The transfer is not available on iOS yet</string>
     <string name="transfer_status_screen_status_connected">Connected</string>
     <string name="transfer_status_screen_status_connecting">Connecting...</string>
     <string name="transfer_status_screen_status_device_engagement_completed">Device engagement completed</string>

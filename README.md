@@ -41,7 +41,7 @@ This repository contains the source code for the multi-platform app, while crede
 
 ## Important things to know
 
-Currently, the project supports building both Android and iOS applications. However, only the Android version is fully operational. The iOS version builds the user interface, but no actions are functional, as the ISO 18013-5 library has not yet been implemented. Support for this functionality is planned for a future release.
+Currently, the project supports building both Android and iOS applications. However, only the Android version is fully operational. The iOS version shows the user interface, but it cannot receive documents, as the ISO 18013-5 library has not yet been implemented: a transfer ends with a message that says so. Support for this functionality is planned for a future release.
 
 ## Architecture
 

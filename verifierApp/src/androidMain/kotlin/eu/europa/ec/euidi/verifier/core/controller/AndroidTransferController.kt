@@ -18,6 +18,11 @@ package eu.europa.ec.euidi.verifier.core.controller
 
 import android.content.Context
 import android.util.Base64
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_ADVERTISE
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_CONNECT
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import eu.europa.ec.eudi.verifier.core.EudiVerifier
 import eu.europa.ec.eudi.verifier.core.EudiVerifierConfig
 import eu.europa.ec.eudi.verifier.core.request.DeviceRequest
@@ -55,6 +60,13 @@ internal class AndroidTransferController(
     private val context: Context,
     private val resourceProvider: ResourceProvider
 ) : TransferController {
+
+    override val requiredPermissions: List<Permission> = listOf(
+        Permission.BLUETOOTH_LE,
+        Permission.BLUETOOTH_SCAN,
+        Permission.BLUETOOTH_CONNECT,
+        Permission.BLUETOOTH_ADVERTISE
+    )
 
     private var transferManager: TransferManager? = null
     private lateinit var eudiVerifier: EudiVerifier

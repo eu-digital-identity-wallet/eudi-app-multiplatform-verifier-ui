@@ -16,13 +16,25 @@
 
 package eu.europa.ec.euidi.verifier.core.controller
 
+import dev.icerock.moko.permissions.Permission
+import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.transfer_status_screen_error_not_available_on_ios
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration
 
-internal class IosTransferController : TransferController {
+/**
+ * Holds the place of the transfer on iOS, which is not implemented yet: every request ends in an
+ * error that says so. It asks for no permission, so that nothing stands before that error.
+ */
+internal class IosTransferController(
+    private val resourceProvider: ResourceProvider
+) : TransferController {
+
+    override val requiredPermissions: List<Permission> = emptyList()
 
     override fun initializeVerifier(
         certificates: List<String>,
@@ -42,7 +54,14 @@ internal class IosTransferController : TransferController {
     override fun sendRequest(
         requestedDocs: List<RequestedDocumentUi>,
         retainData: Boolean
-    ): Flow<TransferStatus> = flowOf()
+    ): Flow<TransferStatus> = flowOf(
+        TransferStatus.Error(
+            message = resourceProvider.getSharedString(
+                Res.string.transfer_status_screen_error_not_available_on_ios
+            ),
+            canRetry = false
+        )
+    )
 
     override fun stopConnection() {}
 }

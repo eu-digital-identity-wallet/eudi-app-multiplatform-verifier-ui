@@ -16,6 +16,7 @@
 
 package eu.europa.ec.euidi.verifier.domain.interactor
 
+import dev.icerock.moko.permissions.Permission
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
 import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
@@ -39,6 +40,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 internal interface TransferStatusInteractor {
+
+    fun getRequiredPermissions(): List<Permission>
 
     suspend fun transformToReceivedDocumentsUi(
         requestedDocuments: List<RequestedDocumentUi>,
@@ -71,6 +74,9 @@ internal class TransferStatusInteractorImpl(
     private val configProvider: ConfigProvider,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : TransferStatusInteractor {
+
+    override fun getRequiredPermissions(): List<Permission> =
+        transferController.requiredPermissions
 
     override suspend fun transformToReceivedDocumentsUi(
         requestedDocuments: List<RequestedDocumentUi>,

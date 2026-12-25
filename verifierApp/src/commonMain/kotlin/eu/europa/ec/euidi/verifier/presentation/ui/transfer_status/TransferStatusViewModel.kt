@@ -18,6 +18,7 @@ package eu.europa.ec.euidi.verifier.presentation.ui.transfer_status
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import dev.icerock.moko.permissions.Permission
 import eu.europa.ec.euidi.verifier.core.controller.TransferStatus
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.interactor.TransferStatusInteractor
@@ -69,7 +70,7 @@ internal sealed interface TransferStatusViewModelContract {
     }
 
     sealed interface Effect : UiEffect {
-        data object RequestPermissions : Effect
+        data class RequestPermissions(val permissions: List<Permission>) : Effect
         data object PermissionsGranted : Effect
         data object PermissionsRevoked : Effect
         data object OpenAppSettings : Effect
@@ -134,7 +135,9 @@ internal class TransferStatusViewModel(
                     copy(permissionsRequestInProgress = true)
                 }
                 setEffect {
-                    TransferStatusViewModelContract.Effect.RequestPermissions
+                    TransferStatusViewModelContract.Effect.RequestPermissions(
+                        permissions = transferStatusInteractor.getRequiredPermissions()
+                    )
                 }
             }
 
@@ -232,7 +235,7 @@ internal class TransferStatusViewModel(
 
         when (status) {
             is TransferStatus.Error -> {
-                showError(message = status.message)
+                showError(message = status.message, canRetry = status.canRetry)
             }
 
             is TransferStatus.Disconnected -> {
@@ -271,8 +274,10 @@ internal class TransferStatusViewModel(
     /**
      * The engagement stays marked as started: a QR code serves one transfer, so a retry starts from
      * the scanner.
+     *
+     * @param canRetry Whether the error offers a retry.
      */
-    private fun showError(message: String) {
+    private fun showError(message: String, canRetry: Boolean = true) {
         viewModelScope.launch {
             transferStatusInteractor.stopConnection()
         }
@@ -286,16 +291,18 @@ internal class TransferStatusViewModel(
                             TransferStatusViewModelContract.Effect.Navigation.GoBack
                         )
                     },
-                    onRetry = {
-                        dismissErrorAndNavigate(
-                            TransferStatusViewModelContract.Effect.Navigation.NavigateToQrScanScreen(
-                                requestedDocs = RequestedDocsHolder(items = requestedDocs)
-                            )
-                        )
-                    }
+                    onRetry = if (canRetry) ::scanAgain else null
                 )
             )
         }
+    }
+
+    private fun scanAgain() {
+        dismissErrorAndNavigate(
+            TransferStatusViewModelContract.Effect.Navigation.NavigateToQrScanScreen(
+                requestedDocs = RequestedDocsHolder(items = uiState.value.requestedDocs)
+            )
+        )
     }
 
     private fun dismissErrorAndNavigate(
