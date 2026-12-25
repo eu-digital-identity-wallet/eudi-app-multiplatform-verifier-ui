@@ -16,7 +16,6 @@
 
 package eu.europa.ec.euidi.verifier.core.extension
 
-import eu.europa.ec.eudi.verifier.core.Namespace
 import eu.europa.ec.eudi.verifier.core.response.DocumentClaims
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
@@ -43,27 +42,4 @@ internal fun DocumentClaims.flattenedClaims(resourceProvider: ResourceProvider):
             ClaimItem(label = claimKey) to formattedClaimValue
         }
     }.toMap()
-}
-
-/**
- * Groups claims by their namespace to avoid collisions when claim keys repeat across namespaces.
- */
-internal fun DocumentClaims.groupedClaimsByNamespace(
-    resourceProvider: ResourceProvider
-): Map<Namespace, Map<ClaimItem, ClaimValue>> {
-    return this.claims.mapValues { (_, claimsMap) ->
-        claimsMap.map { (claimKey, claimValue) ->
-            val formattedClaimValue = buildString {
-                claimValue?.let { safeClaimValue ->
-                    parseKeyValueUi(
-                        item = safeClaimValue,
-                        groupIdentifier = claimKey,
-                        resourceProvider = resourceProvider,
-                        allItems = this@buildString
-                    )
-                }
-            }
-            ClaimItem(label = claimKey) to formattedClaimValue
-        }.toMap()
-    }
 }

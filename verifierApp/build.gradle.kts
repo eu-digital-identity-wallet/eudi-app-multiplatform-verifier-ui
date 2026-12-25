@@ -152,14 +152,12 @@ kover {
                         "*RouterKt*",
                         "*ComposableSingletons*",
                         "*ConfigProviderImpl*",
-                        "*ByteArrayExtensionsKt*",
                         "*PermissionsControllerExtensionsKt*",
                         "*Constants",
                         "*AndroidPlatformController*",
                         "*AndroidTransferController*",
                         "*RuntimeProvider*",
                         "*ContainerActivity*",
-                        "*ToastManager*",
                     )
 
                     packages(
