@@ -19,7 +19,7 @@ package eu.europa.ec.euidi.verifier.core.controller
 import dev.icerock.moko.permissions.Permission
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentsDomain
-import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 
@@ -42,7 +42,7 @@ internal interface TransferController {
     fun startEngagement(qrCode: String)
 
     fun sendRequest(
-        requestedDocs: List<RequestedDocumentUi>,
+        requestedDocs: List<RequestedDocumentDomain>,
         retainData: Boolean,
     ): Flow<TransferStatus>
 

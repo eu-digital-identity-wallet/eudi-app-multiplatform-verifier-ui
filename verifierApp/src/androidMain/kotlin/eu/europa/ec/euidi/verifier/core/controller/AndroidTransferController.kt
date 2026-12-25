@@ -36,7 +36,7 @@ import eu.europa.ec.euidi.verifier.core.extension.toReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
-import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +129,7 @@ internal class AndroidTransferController(
     }
 
     override fun sendRequest(
-        requestedDocs: List<RequestedDocumentUi>,
+        requestedDocs: List<RequestedDocumentDomain>,
         retainData: Boolean,
     ): Flow<TransferStatus> {
         requireNotNull(transferManager) {
@@ -255,7 +255,7 @@ internal class AndroidTransferController(
         )
     }
 
-    private fun RequestedDocumentUi.transformToDocRequest(
+    private fun RequestedDocumentDomain.transformToDocRequest(
         retainData: Boolean
     ): DocRequest {
         val requestedClaims: Map<String, Boolean> = this

@@ -17,9 +17,10 @@
 package eu.europa.ec.euidi.verifier.domain.model
 
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
-import eu.europa.ec.euidi.verifier.presentation.model.ClaimValue
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+
+internal typealias ClaimValue = String
 
 internal data class ReceivedDocumentsDomain(
     val documents: List<ReceivedDocumentDomain>

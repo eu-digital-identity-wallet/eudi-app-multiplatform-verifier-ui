@@ -28,6 +28,7 @@ import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType.Companion.getAttestationTypeFromDocType
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType.Companion.getDisplayName
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.toUi
@@ -123,7 +124,7 @@ internal class TransferStatusInteractorImpl(
         docs: List<RequestedDocumentUi>
     ): Flow<TransferStatus> {
         return transferController.sendRequest(
-            requestedDocs = docs,
+            requestedDocs = docs.map { it.toDomain() },
             retainData = getSettingsValue(PrefKey.RETAIN_DATA, false)
         )
     }
@@ -143,6 +144,12 @@ internal class TransferStatusInteractorImpl(
     override suspend fun stopConnection() {
         transferController.stopConnection()
     }
+
+    private fun RequestedDocumentUi.toDomain(): RequestedDocumentDomain =
+        RequestedDocumentDomain(
+            documentType = documentType,
+            claims = claims,
+        )
 
     private suspend fun getSettingsValue(prefKey: PrefKey, defaultValue: Boolean): Boolean {
         return dataStoreController.getBoolean(prefKey, defaultValue) ?: defaultValue

@@ -19,7 +19,7 @@ package eu.europa.ec.euidi.verifier.core.extension
 import eu.europa.ec.eudi.verifier.core.response.DocumentClaims
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
-import eu.europa.ec.euidi.verifier.presentation.model.ClaimValue
+import eu.europa.ec.euidi.verifier.domain.model.ClaimValue
 import eu.europa.ec.euidi.verifier.presentation.utils.parseKeyValueUi
 
 /**

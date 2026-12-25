@@ -21,6 +21,8 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
+import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.transfer_status_screen_error_not_available_on_ios
@@ -58,7 +60,12 @@ class IosTransferControllerTest {
 
             // When
             controller.sendRequest(
-                requestedDocs = listOf(TestData.pidFullRequestedDocument),
+                requestedDocs = listOf(
+                    RequestedDocumentDomain(
+                        documentType = AttestationType.Pid,
+                        claims = TestData.pidClaims
+                    )
+                ),
                 retainData = false
             ).test {
                 // Then
