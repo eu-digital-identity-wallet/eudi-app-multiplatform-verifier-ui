@@ -57,7 +57,7 @@ The codebase is one shared module plus two thin platform shells:
 
 ### Minimum device requirements
 
-- API level 29 (Android 10) or higher.
+- API level 29 (Android 10) or higher, with a camera and Bluetooth Low Energy
 - iOS 18.6 or higher
 
 ### Prerequisites
@@ -75,12 +75,17 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 - **Xcode 26 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
 
-#### Clone
+#### Quick start
+
+To try the app on Android, connect a device or start an emulator and run:
 
 ```bash
 git clone https://github.com/eu-digital-identity-wallet/eudi-app-multiplatform-verifier-ui.git
 cd eudi-app-multiplatform-verifier-ui
+./gradlew :androidVerifierApp:installDevDebug
 ```
+
+The build finds the Android SDK through `ANDROID_HOME`, or through `sdk.dir` in `local.properties`, which Android Studio writes when it opens the project.
 
 #### Android
 
