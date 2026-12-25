@@ -18,9 +18,8 @@ package eu.europa.ec.euidi.verifier.presentation.model
 
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
+import eu.europa.ec.euidi.verifier.domain.model.ClaimValue
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.DocumentValidityUi
-
-internal typealias ClaimValue = String
 
 internal data class ReceivedDocumentUi(
     val id: String,

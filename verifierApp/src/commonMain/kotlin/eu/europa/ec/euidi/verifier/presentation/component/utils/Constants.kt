@@ -22,12 +22,7 @@ package eu.europa.ec.euidi.verifier.presentation.component.utils
 internal const val Z_LOADING = 20f
 
 /**
- * Z index of snackbar.
- */
-internal const val Z_SNACKBAR = 10f
-
-/**
- * Z index of sticky composable. Mostly same as [Z_SNACKBAR].
+ * Z index of sticky composable.
  */
 internal const val Z_STICKY = 10f
 
@@ -58,9 +53,6 @@ internal const val ALPHA_DISABLED = 0.38f
 /** Value 24 */
 internal const val DEFAULT_ICON_SIZE = 24
 
-/** Value 80 */
-internal const val DEFAULT_BIG_ICON_SIZE = 80
-
 /** Value 32 */
 internal const val ICON_SIZE_32 = 32
 
@@ -82,23 +74,5 @@ internal const val SIZE_MEDIUM = 16
 /** Size 24 */
 internal const val SIZE_LARGE = 24
 
-/** Size 32 */
-internal const val SIZE_EXTRA_LARGE = 32
-
-/** Size 48 */
-internal const val SIZE_XX_LARGE = 48
-
-/** Size 62 */
-internal const val SIZE_XXX_LARGE = 62
-
-/** Size 97 */
-internal const val DEFAULT_ACTION_CARD_HEIGHT = 97
-
 /** Size 100 */
 internal const val SIZE_100 = 100
-
-/** Value 0.25 */
-internal const val PERCENTAGE_25 = 0.25F
-
-/** Value 0.6 */
-internal const val PERCENTAGE_60 = 0.6F

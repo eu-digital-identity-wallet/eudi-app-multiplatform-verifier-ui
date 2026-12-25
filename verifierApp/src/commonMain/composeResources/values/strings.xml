@@ -20,23 +20,18 @@
     <string name="generic_error_message">Oups! Something went wrong</string>
     <string name="generic_error_description">If the issue persists, please contact customer support</string>
     <string name="generic_error_button_retry">TRY AGAIN</string>
-    <string name="generic_network_error_message">You are not connected to the internet</string>
     <string name="generic_error_retry">Please try again</string>
     <string name="generic_cancel">Cancel</string>
     <string name="generic_done">Done</string>
     <string name="generic_ok">OK</string>
 
     <!-- Content Description -->
-    <string name="content_description_qr_code_image">QR code image</string>
-
     <string name="content_description_arrow_back_icon">Go Back</string>
     <string name="content_description_close_icon">Close</string>
     <string name="content_description_more_vert_icon">More Items</string>
     <string name="content_description_menu_icon">Menu</string>
     <string name="content_description_chevron_right_icon">Next</string>
-    <string name="content_description_expand_less_icon">Expand less</string>
     <string name="content_description_expand_more_icon">Expand more</string>
-    <string name="content_description_logo_full_icon">Full Logo icon</string>
     <string name="content_description_logo_plain_icon">Plain Logo icon</string>
     <string name="content_description_logo_text_icon">Text Logo icon</string>
     <string name="content_description_search_icon">Search</string>
@@ -79,8 +74,6 @@
 
     <!-- Documents To Request -->
     <string name="documents_to_request_screen_title">Documents to request</string>
-    <string name="documents_to_request_screen_status_connecting">Connecting...</string>">
-    <string name="documents_to_request_screen_status_connected">Connected</string>">
     <string name="documents_to_request_screen_search_placeholder">Search documents</string>
     <string name="documents_to_request_screen_request_header">Request</string>
 
@@ -91,7 +84,6 @@
     <!-- Show Documents -->
     <string name="show_documents_screen_title">Show Documents</string>
     <string name="show_documents_screen_num_of_docs_description">Number of documents returned</string>
-    <string name="show_documents_screen_address_description">Address</string>
     <string name="show_documents_screen_document_header">Doctype</string>
     <string name="show_documents_screen_document_not_requested">This document was not requested</string>
     <string name="show_documents_screen_item_boolean_true_readable_value">yes</string>
@@ -120,6 +112,7 @@
     <string name="transfer_status_screen_request_status">Status: </string>
     <string name="transfer_status_screen_no_permissions">One or more permissions are missing \n Tap here to go to App's Settings</string>
     <string name="transfer_status_screen_error_disconnected">The wallet disconnected before it sent its response</string>
+    <string name="transfer_status_screen_error_not_available_on_ios">The transfer is not available on iOS yet</string>
     <string name="transfer_status_screen_status_connected">Connected</string>
     <string name="transfer_status_screen_status_connecting">Connecting...</string>
     <string name="transfer_status_screen_status_device_engagement_completed">Device engagement completed</string>
@@ -132,6 +125,8 @@
     <string name="document_type_pid">PID</string>
     <string name="document_type_mdl">mDL</string>
     <string name="document_type_employee_id">Employee ID</string>
+    <string name="document_mode_full">Full</string>
+    <string name="document_mode_custom">Custom</string>
 
     <!-- Document Claim Translations -->
     <string name="pid_family_name">Family Name(s)</string>

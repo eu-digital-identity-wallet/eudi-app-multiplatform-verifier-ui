@@ -41,7 +41,7 @@ This repository contains the source code for the multi-platform app, while crede
 
 ## Important things to know
 
-Currently, the project supports building both Android and iOS applications. However, only the Android version is fully operational. The iOS version builds the user interface, but no actions are functional, as the ISO 18013-5 library has not yet been implemented. Support for this functionality is planned for a future release.
+Currently, the project supports building both Android and iOS applications. However, only the Android version is fully operational. The iOS version shows the user interface, but it cannot receive documents, as the ISO 18013-5 library has not yet been implemented: a transfer ends with a message that says so. Support for this functionality is planned for a future release.
 
 ## Architecture
 
@@ -57,7 +57,7 @@ The codebase is one shared module plus two thin platform shells:
 
 ### Minimum device requirements
 
-- API level 29 (Android 10) or higher.
+- API level 29 (Android 10) or higher, with a camera and Bluetooth Low Energy
 - iOS 18.6 or higher
 
 ### Prerequisites
@@ -75,12 +75,17 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 - **Xcode 26 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
 
-#### Clone
+#### Quick start
+
+To try the app on Android, connect a device or start an emulator and run:
 
 ```bash
 git clone https://github.com/eu-digital-identity-wallet/eudi-app-multiplatform-verifier-ui.git
 cd eudi-app-multiplatform-verifier-ui
+./gradlew :androidVerifierApp:installDevDebug
 ```
+
+The build finds the Android SDK through `ANDROID_HOME`, or through `sdk.dir` in `local.properties`, which Android Studio writes when it opens the project.
 
 #### Android
 
@@ -224,7 +229,7 @@ override val supportedDocuments = SupportedDocuments(
 - the type name as `document_type_*` (used by `getDisplayName()`);
 - one entry per claim, keyed `<type>_<claim>` — the type's display name lowercased with spaces replaced by `_` (e.g. `pid_family_name`, `employee_id_country_code`). `UiTransformer.getClaimTranslation()` resolves this key and falls back to the raw claim label when it is missing.
 
-Document modes themselves (`FULL`, `CUSTOM`) are defined in [DocumentMode.kt](verifierApp/src/commonMain/kotlin/eu/europa/ec/euidi/verifier/domain/config/model/DocumentMode.kt); `getDocumentModes()` only chooses which a type offers.
+Document modes themselves (`FULL`, `CUSTOM`) are defined in [DocumentMode.kt](verifierApp/src/commonMain/kotlin/eu/europa/ec/euidi/verifier/domain/config/model/DocumentMode.kt), with their names as `document_mode_*` in the same `strings.xml`; `getDocumentModes()` only chooses which a type offers.
 
 ### Trust anchors
 
@@ -241,6 +246,16 @@ The EUDI Verifier App validates documents against trusted certificate authoritie
         Res.readBytes("files/certs/your_trust_anchor.pem").decodeToString()
     )
     ```
+
+### Screen protection
+
+`shouldPreventScreenCapture` in `ConfigProviderImpl` keeps the app out of screenshots, screen recordings and the recent-apps preview on Android (`FLAG_SECURE`). The default is `false`, so that testers can take screenshots; turn it on in a production build, because the app shows the data of the documents that it receives:
+
+```kotlin
+override val shouldPreventScreenCapture: Boolean = true
+```
+
+It covers every screen and dialog, in every flavor. It has no effect on iOS, where the app receives no documents yet.
 
 ## Theming and branding
 

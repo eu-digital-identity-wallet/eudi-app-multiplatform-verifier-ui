@@ -65,9 +65,6 @@ private const val eudiw_theme_light_surfaceContainerHighest: Long = 0xFFE6E0E9
 private const val eudiw_theme_light_surfaceTint: Long = eudiw_theme_light_surface
 
 // Light theme extra colors palette.
-private const val eudiw_theme_light_success: Long = 0xFF55953B
-private const val eudiw_theme_light_warning: Long = 0xFFF39626
-private const val eudiw_theme_light_pending: Long = 0xFFAB5200
 private const val eudiw_theme_light_divider: Long = 0xFFD9D9D9
 
 
@@ -110,14 +107,7 @@ private const val eudiw_theme_dark_surfaceContainerHighest: Long = 0xFF353535
 private const val eudiw_theme_dark_surfaceTint: Long = eudiw_theme_dark_surface
 
 // Dark theme extra colors palette.
-private const val eudiw_theme_dark_success: Long = 0xFF93D875
-private const val eudiw_theme_dark_warning: Long = 0xFFFFB689
-private const val eudiw_theme_dark_pending: Long = 0xFFCC8B3F
 private const val eudiw_theme_dark_divider: Long = 0xFFD9D9D9
-
-
-internal const val eudiw_theme_light_background_preview: Long = eudiw_theme_light_surface
-internal const val eudiw_theme_dark_background_preview: Long = eudiw_theme_dark_surface
 
 internal val lightColors = lightColorScheme(
     primary = Color(eudiw_theme_light_primary),

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 European Commission
+ * Copyright (c) 2026 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European
  * Commission - subsequent versions of the EUPL (the "Licence"); You may not use this work
@@ -14,18 +14,23 @@
  * governing permissions and limitations under the Licence.
  */
 
-package eu.europa.ec.euidi.verifier.core.extension
+package eu.europa.ec.euidi.verifier.domain.config
 
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOn
+import dev.mokkery.mock
+import kotlin.test.Test
+import kotlin.test.assertFalse
 
-internal fun <T> Flow<T>.safeAsync(
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    with: (Throwable) -> (T)
-): Flow<T> {
-    return this.flowOn(dispatcher).catch { emit(with(it)) }
+class ConfigProviderTest {
+
+    @Test
+    fun `Given the reference configuration When shouldPreventScreenCapture is read Then screen capture is allowed`() {
+        // Given
+        val configProvider = ConfigProviderImpl(platformController = mock())
+
+        // When
+        val prevented = configProvider.shouldPreventScreenCapture
+
+        // Then
+        assertFalse(prevented)
+    }
 }

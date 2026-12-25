@@ -41,12 +41,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.PermissionsController
-import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_ADVERTISE
-import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_CONNECT
-import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
-import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import dev.icerock.moko.permissions.compose.BindEffect
 import dev.icerock.moko.permissions.compose.PermissionsControllerFactory
 import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
@@ -270,17 +265,12 @@ private fun Content(
 
                 is TransferStatusViewModelContract.Effect.RequestPermissions -> {
 
-                    val permissions = buildList {
-                        add(Permission.BLUETOOTH_LE)
-                        add(Permission.BLUETOOTH_SCAN)
-                        add(Permission.BLUETOOTH_CONNECT)
-                        add(Permission.BLUETOOTH_ADVERTISE)
-                    }
+                    val permissions = effect.permissions.toTypedArray()
 
-                    if (permissionsController.arePermissionsGranted(*permissions.toTypedArray())) {
+                    if (permissionsController.arePermissionsGranted(*permissions)) {
                         onEvent(PermissionReceived(denied = false))
                     } else {
-                        permissionsController.provideAll(*permissions.toTypedArray()).fold(
+                        permissionsController.provideAll(*permissions).fold(
                             onSuccess = {
                                 onEvent(PermissionReceived(denied = false))
                             },

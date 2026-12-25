@@ -464,7 +464,7 @@ class DocumentsToRequestInteractorTest {
 
             // When
             val result = interactor.searchDocuments(
-                query = "Custom",
+                query = "Some data",
                 documents = docs
             ).first()
 
@@ -483,7 +483,7 @@ class DocumentsToRequestInteractorTest {
 
             // When
             val result = interactor.searchDocuments(
-                query = "custom",
+                query = "some data",
                 documents = docs
             ).first()
 

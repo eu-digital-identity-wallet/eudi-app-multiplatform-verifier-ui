@@ -18,7 +18,6 @@ package eu.europa.ec.euidi.verifier.core.provider
 
 import eudiverifier.verifierapp.generated.resources.Res
 import eudiverifier.verifierapp.generated.resources.generic_error_description
-import eudiverifier.verifierapp.generated.resources.generic_network_error_message
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -27,7 +26,6 @@ internal interface ResourceProvider {
     fun getSharedString(resource: StringResource): String
     fun getSharedString(resource: StringResource, vararg formatArgs: Any): String
     fun genericErrorMessage(): String
-    fun genericNetworkErrorMessage(): String
 }
 
 internal class ResourceProviderImpl : ResourceProvider {
@@ -46,7 +44,4 @@ internal class ResourceProviderImpl : ResourceProvider {
 
     override fun genericErrorMessage(): String =
         getSharedString(Res.string.generic_error_description)
-
-    override fun genericNetworkErrorMessage(): String =
-        getSharedString(Res.string.generic_network_error_message)
 }

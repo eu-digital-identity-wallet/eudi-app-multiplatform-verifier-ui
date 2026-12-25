@@ -16,7 +16,12 @@
 
 package eu.europa.ec.euidi.verifier.domain.config.model
 
-internal enum class DocumentMode(val displayName: String) {
-    FULL(displayName = "Full"),
-    CUSTOM(displayName = "Custom")
+import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.document_mode_custom
+import eudiverifier.verifierapp.generated.resources.document_mode_full
+import org.jetbrains.compose.resources.StringResource
+
+internal enum class DocumentMode(val displayNameRes: StringResource) {
+    FULL(displayNameRes = Res.string.document_mode_full),
+    CUSTOM(displayNameRes = Res.string.document_mode_custom)
 }

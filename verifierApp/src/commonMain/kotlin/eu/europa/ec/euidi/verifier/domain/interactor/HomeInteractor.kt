@@ -98,7 +98,7 @@ internal class HomeInteractorImpl(
 
             val displayText = requestedDocs.joinToString(separator = separator) { doc ->
                 val displayName = doc.documentType.getDisplayName(resourceProvider)
-                "${doc.mode.displayName} $displayName"
+                "${resourceProvider.getSharedString(doc.mode.displayNameRes)} $displayName"
             }
 
             return@withContext existingMainButtonData.copy(

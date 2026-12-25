@@ -87,13 +87,6 @@ internal inline fun <reified T : CommonParcelable> NavController.popToAndSave(
     )
 }
 
-internal inline fun <reified NavBackStackEntry : CommonParcelable> NavController.getDataFromRoute(
-    route: NavItem,
-    key: String,
-): NavBackStackEntry? {
-    return getBackStackEntry(route).savedStateHandle[key]
-}
-
 /**
  * Defines a slide-in animation from the end of the screen.
  *

@@ -48,5 +48,9 @@ internal actual fun platformModule() = module {
 
     single<PlatformController> { IosPlatformController() }
 
-    single<TransferController> { IosTransferController() }
+    single<TransferController> {
+        IosTransferController(
+            resourceProvider = get()
+        )
+    }
 }

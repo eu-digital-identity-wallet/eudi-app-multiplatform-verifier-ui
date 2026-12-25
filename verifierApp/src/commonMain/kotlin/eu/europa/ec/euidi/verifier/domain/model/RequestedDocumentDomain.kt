@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 European Commission
+ * Copyright (c) 2026 European Commission
  *
  * Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European
  * Commission - subsequent versions of the EUPL (the "Licence"); You may not use this work
@@ -14,17 +14,12 @@
  * governing permissions and limitations under the Licence.
  */
 
-package eu.europa.ec.euidi.verifier.core.extension
+package eu.europa.ec.euidi.verifier.domain.model
 
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
+import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
+import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 
-@OptIn(ExperimentalEncodingApi::class)
-internal fun ByteArray.toBase64(): ByteArray {
-    return Base64.encodeToByteArray(this)
-}
-
-@OptIn(ExperimentalEncodingApi::class)
-internal fun ByteArray.fromBase64(): ByteArray {
-    return Base64.decode(this)
-}
+internal data class RequestedDocumentDomain(
+    val documentType: AttestationType,
+    val claims: List<ClaimItem>
+)

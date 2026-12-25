@@ -22,10 +22,8 @@ import eudiverifier.verifierapp.generated.resources.content_description_check_ic
 import eudiverifier.verifierapp.generated.resources.content_description_chevron_right_icon
 import eudiverifier.verifierapp.generated.resources.content_description_close_icon
 import eudiverifier.verifierapp.generated.resources.content_description_error_icon
-import eudiverifier.verifierapp.generated.resources.content_description_expand_less_icon
 import eudiverifier.verifierapp.generated.resources.content_description_expand_more_icon
 import eudiverifier.verifierapp.generated.resources.content_description_home_icon
-import eudiverifier.verifierapp.generated.resources.content_description_logo_full_icon
 import eudiverifier.verifierapp.generated.resources.content_description_logo_plain_icon
 import eudiverifier.verifierapp.generated.resources.content_description_logo_text_icon
 import eudiverifier.verifierapp.generated.resources.content_description_menu_icon
@@ -39,10 +37,8 @@ import eudiverifier.verifierapp.generated.resources.ic_check
 import eudiverifier.verifierapp.generated.resources.ic_chevron_right
 import eudiverifier.verifierapp.generated.resources.ic_close
 import eudiverifier.verifierapp.generated.resources.ic_error
-import eudiverifier.verifierapp.generated.resources.ic_expand_less
 import eudiverifier.verifierapp.generated.resources.ic_expand_more
 import eudiverifier.verifierapp.generated.resources.ic_home
-import eudiverifier.verifierapp.generated.resources.ic_logo_full
 import eudiverifier.verifierapp.generated.resources.ic_logo_plain
 import eudiverifier.verifierapp.generated.resources.ic_logo_text
 import eudiverifier.verifierapp.generated.resources.ic_menu
@@ -85,16 +81,6 @@ internal object AppIcons {
     val ExpandMoreIcon: IconDataUi = IconDataUi(
         resourceId = Res.drawable.ic_expand_more,
         contentDescriptionId = Res.string.content_description_expand_more_icon,
-    )
-
-    val ExpandLessIcon: IconDataUi = IconDataUi(
-        resourceId = Res.drawable.ic_expand_less,
-        contentDescriptionId = Res.string.content_description_expand_less_icon,
-    )
-
-    val LogoFull: IconDataUi = IconDataUi(
-        resourceId = Res.drawable.ic_logo_full,
-        contentDescriptionId = Res.string.content_description_logo_full_icon,
     )
 
     val LogoPlain: IconDataUi = IconDataUi(

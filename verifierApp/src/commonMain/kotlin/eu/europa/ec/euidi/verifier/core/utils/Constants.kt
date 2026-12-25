@@ -29,6 +29,5 @@ internal object Constants {
         private const val SEX = "sex"
 
         val GENDER_KEYS: List<String> = listOf(GENDER, SEX)
-        val BASE64_IMAGE_KEYS: List<String> = listOf(PORTRAIT, SIGNATURE)
     }
 }

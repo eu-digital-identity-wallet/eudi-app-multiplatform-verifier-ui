@@ -26,15 +26,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 
 @Composable
 internal fun screenWidthInDp(): Dp =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-
-@Composable
-internal fun screenHeightInDp(): Dp =
-    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
 @Composable
 internal fun screenWidthInDp(excludeSafeArea: Boolean): Dp {
@@ -45,14 +40,3 @@ internal fun screenWidthInDp(excludeSafeArea: Boolean): Dp {
         layoutDir
     )
 }
-
-@Composable
-internal fun screenHeightInDp(excludeSafeArea: Boolean): Dp {
-    if (!excludeSafeArea) return screenHeightInDp()
-    val safe = WindowInsets.safeDrawing.asPaddingValues()
-    return screenHeightInDp() - safe.calculateTopPadding() - safe.calculateBottomPadding()
-}
-
-@Composable
-internal fun screenSizeInDp(excludeSafeArea: Boolean = false): DpSize =
-    DpSize(screenWidthInDp(excludeSafeArea), screenHeightInDp(excludeSafeArea))

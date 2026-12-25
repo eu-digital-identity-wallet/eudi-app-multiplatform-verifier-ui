@@ -16,6 +16,8 @@
 
 package eu.europa.ec.euidi.verifier.domain.interactor
 
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -36,6 +38,7 @@ import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import eu.europa.ec.euidi.verifier.testutil.TestData
 import eu.europa.ec.euidi.verifier.testutil.documentTypeResourceProvider
 import eu.europa.ec.euidi.verifier.testutil.sequentialUuidProvider
@@ -314,7 +317,41 @@ class TransferStatusInteractorTest {
 
             // Then
             assertEquals(TransferStatus.RequestSent, status)
-            verify(exactly(1)) { transferController.sendRequest(docs, true) }
+            verify(exactly(1)) { transferController.sendRequest(any(), true) }
+        }
+
+    @Test
+    fun `Given a full and a custom request When the connection status is requested Then each type is sent with exactly its claims`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val transferController =
+                transferController(statusFlow = flowOf(TransferStatus.RequestSent))
+            val interactor = createInteractor(transferController = transferController)
+
+            val docs = listOf(
+                TestData.pidFullRequestedDocument.copy(claims = TestData.pidClaims),
+                TestData.mdlCustomRequestedDocument.copy(claims = listOf(TestData.givenNameClaim))
+            )
+
+            // When
+            interactor.getConnectionStatus(docs).first()
+
+            // Then
+            verify(exactly(1)) {
+                transferController.sendRequest(
+                    requestedDocs = listOf(
+                        RequestedDocumentDomain(
+                            documentType = AttestationType.Pid,
+                            claims = TestData.pidClaims
+                        ),
+                        RequestedDocumentDomain(
+                            documentType = AttestationType.Mdl,
+                            claims = listOf(TestData.givenNameClaim)
+                        )
+                    ),
+                    retainData = false
+                )
+            }
         }
 
     //endregion
@@ -336,7 +373,7 @@ class TransferStatusInteractorTest {
             val result = interactor.getRequestData(docs)
 
             // Then
-            assertEquals("Requesting: Full PID; Custom MDL", result)
+            assertEquals("Requesting: All data PID; Some data MDL", result)
         }
 
     @Test
@@ -350,6 +387,26 @@ class TransferStatusInteractorTest {
 
             // Then
             assertEquals("Requesting: ", result)
+        }
+
+    //endregion
+
+    //region getRequiredPermissions
+
+    @Test
+    fun `Given a transfer that needs permissions When they are read Then they are those of the transfer controller`() =
+        runTest(StandardTestDispatcher()) {
+            // Given
+            val required = listOf(Permission.BLUETOOTH_LE)
+            val transferController = transferController()
+            every { transferController.requiredPermissions } returns required
+            val interactor = createInteractor(transferController = transferController)
+
+            // When
+            val permissions = interactor.getRequiredPermissions()
+
+            // Then
+            assertEquals<List<Permission>>(required, permissions)
         }
 
     //endregion

@@ -22,16 +22,20 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import eu.europa.ec.euidi.verifier.core.controller.AndroidPlatformController
 import eu.europa.ec.euidi.verifier.core.controller.PlatformController
+import eu.europa.ec.euidi.verifier.core.extension.setScreenCapturePrevented
+import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.presentation.ui.container.ContainerView
 import org.koin.android.ext.android.inject
 
 class ContainerActivity : ComponentActivity() {
 
     private val platformController: PlatformController by inject()
+    private val configProvider: ConfigProvider by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        setScreenCapturePrevented(configProvider.shouldPreventScreenCapture)
         registerActivityWithPlatformController()
         setContent {
             ContainerView()

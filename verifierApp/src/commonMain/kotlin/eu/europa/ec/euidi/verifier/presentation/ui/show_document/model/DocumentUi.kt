@@ -25,6 +25,8 @@ import eu.europa.ec.euidi.verifier.domain.model.RevocationStatusDomain
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemDataUi
 import eu.europa.ec.euidi.verifier.presentation.component.ListItemMainContentDataUi
 import eudiverifier.verifierapp.generated.resources.Res
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_boolean_false_readable_value
+import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_boolean_true_readable_value
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_data_integrity_intact
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_device_signature_valid
 import eudiverifier.verifierapp.generated.resources.show_documents_screen_item_is_issuer_signature_valid
@@ -89,6 +91,7 @@ internal fun DocumentValidityUi.toListItems(
 ): List<ListItemDataUi> {
     val boolItems = listOf(
         buildBoolItem(
+            resourceProvider = resourceProvider,
             id = uuidProvider.provideUuid(),
             value = isIssuerTrusted,
             overlineText = resourceProvider.getSharedString(
@@ -96,6 +99,7 @@ internal fun DocumentValidityUi.toListItems(
             )
         ),
         buildBoolItem(
+            resourceProvider = resourceProvider,
             id = uuidProvider.provideUuid(),
             value = isDataIntegrityIntact,
             overlineText = resourceProvider.getSharedString(
@@ -103,6 +107,7 @@ internal fun DocumentValidityUi.toListItems(
             )
         ),
         buildBoolItem(
+            resourceProvider = resourceProvider,
             id = uuidProvider.provideUuid(),
             value = isDeviceSignatureValid,
             overlineText = resourceProvider.getSharedString(
@@ -110,6 +115,7 @@ internal fun DocumentValidityUi.toListItems(
             )
         ),
         buildBoolItem(
+            resourceProvider = resourceProvider,
             id = uuidProvider.provideUuid(),
             value = isIssuerSignatureValid,
             overlineText = resourceProvider.getSharedString(
@@ -117,6 +123,7 @@ internal fun DocumentValidityUi.toListItems(
             )
         ),
         buildBoolItem(
+            resourceProvider = resourceProvider,
             id = uuidProvider.provideUuid(),
             value = isWithinValidityPeriod,
             overlineText = resourceProvider.getSharedString(
@@ -190,13 +197,22 @@ private fun Instant.toText(): String? {
 }
 
 private fun buildBoolItem(
+    resourceProvider: ResourceProvider,
     id: String,
     value: Boolean,
     overlineText: String
 ): ListItemDataUi {
     return ListItemDataUi(
         itemId = id,
-        mainContentData = ListItemMainContentDataUi.Text(text = value.toString()),
+        mainContentData = ListItemMainContentDataUi.Text(
+            text = resourceProvider.getSharedString(
+                if (value) {
+                    Res.string.show_documents_screen_item_boolean_true_readable_value
+                } else {
+                    Res.string.show_documents_screen_item_boolean_false_readable_value
+                }
+            )
+        ),
         overlineText = overlineText
     )
 }

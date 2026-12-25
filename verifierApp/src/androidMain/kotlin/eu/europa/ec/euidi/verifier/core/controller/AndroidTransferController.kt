@@ -18,6 +18,11 @@ package eu.europa.ec.euidi.verifier.core.controller
 
 import android.content.Context
 import android.util.Base64
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_ADVERTISE
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_CONNECT
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_LE
+import dev.icerock.moko.permissions.bluetooth.BLUETOOTH_SCAN
 import eu.europa.ec.eudi.verifier.core.EudiVerifier
 import eu.europa.ec.eudi.verifier.core.EudiVerifierConfig
 import eu.europa.ec.eudi.verifier.core.request.DeviceRequest
@@ -31,7 +36,7 @@ import eu.europa.ec.euidi.verifier.core.extension.toReceivedDocumentsDomain
 import eu.europa.ec.euidi.verifier.core.provider.ResourceProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.ClaimItem
 import eu.europa.ec.euidi.verifier.domain.config.model.Logger
-import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +60,13 @@ internal class AndroidTransferController(
     private val context: Context,
     private val resourceProvider: ResourceProvider
 ) : TransferController {
+
+    override val requiredPermissions: List<Permission> = listOf(
+        Permission.BLUETOOTH_LE,
+        Permission.BLUETOOTH_SCAN,
+        Permission.BLUETOOTH_CONNECT,
+        Permission.BLUETOOTH_ADVERTISE
+    )
 
     private var transferManager: TransferManager? = null
     private lateinit var eudiVerifier: EudiVerifier
@@ -117,7 +129,7 @@ internal class AndroidTransferController(
     }
 
     override fun sendRequest(
-        requestedDocs: List<RequestedDocumentUi>,
+        requestedDocs: List<RequestedDocumentDomain>,
         retainData: Boolean,
     ): Flow<TransferStatus> {
         requireNotNull(transferManager) {
@@ -243,7 +255,7 @@ internal class AndroidTransferController(
         )
     }
 
-    private fun RequestedDocumentUi.transformToDocRequest(
+    private fun RequestedDocumentDomain.transformToDocRequest(
         retainData: Boolean
     ): DocRequest {
         val requestedClaims: Map<String, Boolean> = this

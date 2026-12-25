@@ -39,6 +39,11 @@ import kotlin.time.Instant
 
 class DocumentValidityMappersTest {
 
+    private companion object {
+        const val YES = "show_documents_screen_item_boolean_true_readable_value"
+        const val NO = "show_documents_screen_item_boolean_false_readable_value"
+    }
+
     private fun resourceProvider(): ResourceProvider = mock {
         every { getSharedString(any()) } calls { (resource: StringResource) -> resource.key }
     }
@@ -172,11 +177,11 @@ class DocumentValidityMappersTest {
         // Then
         assertEquals(
             listOf(
-                "show_documents_screen_item_is_issuer_trusted" to "false",
-                "show_documents_screen_item_is_data_integrity_intact" to "true",
-                "show_documents_screen_item_is_device_signature_valid" to "true",
-                "show_documents_screen_item_is_issuer_signature_valid" to "false",
-                "show_documents_screen_item_is_within_validity_period" to "true",
+                "show_documents_screen_item_is_issuer_trusted" to NO,
+                "show_documents_screen_item_is_data_integrity_intact" to YES,
+                "show_documents_screen_item_is_device_signature_valid" to YES,
+                "show_documents_screen_item_is_issuer_signature_valid" to NO,
+                "show_documents_screen_item_is_within_validity_period" to YES,
                 "show_documents_screen_item_revocation_status" to "show_documents_screen_item_revocation_status_valid",
                 "show_documents_screen_item_signed" to "10 Dec 2025",
                 "show_documents_screen_item_valid_until" to "31 Dec 2025",
@@ -209,11 +214,11 @@ class DocumentValidityMappersTest {
         // Then
         assertEquals(
             listOf(
-                "show_documents_screen_item_is_issuer_trusted" to "true",
-                "show_documents_screen_item_is_data_integrity_intact" to "false",
-                "show_documents_screen_item_is_device_signature_valid" to "false",
-                "show_documents_screen_item_is_issuer_signature_valid" to "false",
-                "show_documents_screen_item_is_within_validity_period" to "false",
+                "show_documents_screen_item_is_issuer_trusted" to YES,
+                "show_documents_screen_item_is_data_integrity_intact" to NO,
+                "show_documents_screen_item_is_device_signature_valid" to NO,
+                "show_documents_screen_item_is_issuer_signature_valid" to NO,
+                "show_documents_screen_item_is_within_validity_period" to NO,
                 "show_documents_screen_item_revocation_status" to "show_documents_screen_item_revocation_status_not_known",
             ),
             items.toLabelsAndTexts()
@@ -239,7 +244,7 @@ class DocumentValidityMappersTest {
                 uuidProvider = sequentialUuidProvider(),
             )
                 .toLabelsAndTexts()
-                .filter { (_, text) -> text == "false" }
+                .filter { (_, text) -> text == NO }
                 .map { (label, _) -> label }
         }
 

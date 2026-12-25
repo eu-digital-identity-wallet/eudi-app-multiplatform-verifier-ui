@@ -16,6 +16,7 @@
 
 package eu.europa.ec.euidi.verifier.domain.interactor
 
+import dev.icerock.moko.permissions.Permission
 import eu.europa.ec.euidi.verifier.core.controller.DataStoreController
 import eu.europa.ec.euidi.verifier.core.controller.PrefKey
 import eu.europa.ec.euidi.verifier.core.controller.ReceivedDocumentsController
@@ -27,6 +28,7 @@ import eu.europa.ec.euidi.verifier.domain.config.ConfigProvider
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType.Companion.getAttestationTypeFromDocType
 import eu.europa.ec.euidi.verifier.domain.config.model.AttestationType.Companion.getDisplayName
 import eu.europa.ec.euidi.verifier.domain.model.ReceivedDocumentDomain
+import eu.europa.ec.euidi.verifier.domain.model.RequestedDocumentDomain
 import eu.europa.ec.euidi.verifier.presentation.model.ReceivedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.model.RequestedDocumentUi
 import eu.europa.ec.euidi.verifier.presentation.ui.show_document.model.toUi
@@ -39,6 +41,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 internal interface TransferStatusInteractor {
+
+    fun getRequiredPermissions(): List<Permission>
 
     suspend fun transformToReceivedDocumentsUi(
         requestedDocuments: List<RequestedDocumentUi>,
@@ -71,6 +75,9 @@ internal class TransferStatusInteractorImpl(
     private val configProvider: ConfigProvider,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : TransferStatusInteractor {
+
+    override fun getRequiredPermissions(): List<Permission> =
+        transferController.requiredPermissions
 
     override suspend fun transformToReceivedDocumentsUi(
         requestedDocuments: List<RequestedDocumentUi>,
@@ -117,7 +124,7 @@ internal class TransferStatusInteractorImpl(
         docs: List<RequestedDocumentUi>
     ): Flow<TransferStatus> {
         return transferController.sendRequest(
-            requestedDocs = docs,
+            requestedDocs = docs.map { it.toDomain() },
             retainData = getSettingsValue(PrefKey.RETAIN_DATA, false)
         )
     }
@@ -138,6 +145,12 @@ internal class TransferStatusInteractorImpl(
         transferController.stopConnection()
     }
 
+    private fun RequestedDocumentUi.toDomain(): RequestedDocumentDomain =
+        RequestedDocumentDomain(
+            documentType = documentType,
+            claims = claims,
+        )
+
     private suspend fun getSettingsValue(prefKey: PrefKey, defaultValue: Boolean): Boolean {
         return dataStoreController.getBoolean(prefKey, defaultValue) ?: defaultValue
     }
@@ -147,7 +160,7 @@ internal class TransferStatusInteractorImpl(
 
         val parts = docs.map { doc ->
             val displayName = doc.documentType.getDisplayName(resourceProvider)
-            "${doc.mode.displayName} $displayName"
+            "${resourceProvider.getSharedString(doc.mode.displayNameRes)} $displayName"
         }
 
         return parts.joinToString(separator = "; ")
