@@ -152,6 +152,7 @@ kover {
                         "*RouterKt*",
                         "*ComposableSingletons*",
                         "*ConfigProviderImpl*",
+                        "*ActivityExtensionsKt*",
                         "*PermissionsControllerExtensionsKt*",
                         "*Constants",
                         "*AndroidPlatformController*",

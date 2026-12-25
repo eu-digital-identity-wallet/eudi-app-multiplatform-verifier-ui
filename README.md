@@ -242,6 +242,16 @@ The EUDI Verifier App validates documents against trusted certificate authoritie
     )
     ```
 
+### Screen protection
+
+`shouldPreventScreenCapture` in `ConfigProviderImpl` keeps the app out of screenshots, screen recordings and the recent-apps preview on Android (`FLAG_SECURE`). The default is `false`, so that testers can take screenshots; turn it on in a production build, because the app shows the data of the documents that it receives:
+
+```kotlin
+override val shouldPreventScreenCapture: Boolean = true
+```
+
+It covers every screen and dialog, in every flavor. It has no effect on iOS, where the app receives no documents yet.
+
 ## Theming and branding
 
 The UI lives entirely in the shared `verifierApp` module and is themed centrally: every screen is wrapped once in a Material 3 `MaterialTheme`, so editing the colors and fonts re-skins the whole app. Light/dark follows the system setting (no dynamic color), so your brand palette is always applied. A full rebrand is a small, well-contained change — the table below lists each surface and where to change it.

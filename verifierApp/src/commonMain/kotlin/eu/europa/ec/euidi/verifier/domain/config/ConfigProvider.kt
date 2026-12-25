@@ -47,6 +47,15 @@ internal interface ConfigProvider {
      */
     val revocationCheckTimeout: Duration
 
+    /**
+     * Whether the app's screens are kept out of screenshots, screen recordings and the recent-apps
+     * preview on Android (`FLAG_SECURE` on the activity's window, which its dialogs inherit). Off
+     * in the reference configuration, so that its screens can be captured in development and
+     * testing; a production build should turn it on. It has no effect on iOS, where the app
+     * receives no documents yet.
+     */
+    val shouldPreventScreenCapture: Boolean
+
     fun getDocumentModes(attestationType: AttestationType): List<DocumentMode>
 
     /**
@@ -70,6 +79,8 @@ internal class ConfigProviderImpl(private val platformController: PlatformContro
         get() = "${platformController.appVersion}-${flavorType.name}"
 
     override val revocationCheckTimeout: Duration = 5.seconds
+
+    override val shouldPreventScreenCapture: Boolean = false
 
     override fun getDocumentModes(attestationType: AttestationType): List<DocumentMode> {
         return when (attestationType) {
