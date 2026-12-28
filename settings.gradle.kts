@@ -18,6 +18,10 @@ rootProject.name = "EUDIVerifier"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    val toolChainResolverVersion = extra["toolChainResolverVersion"] as String
+    plugins {
+        id("org.gradle.toolchains.foojay-resolver-convention") version toolChainResolverVersion
+    }
     repositories {
         google {
             mavenContent {
@@ -41,6 +45,10 @@ dependencyResolutionManagement {
             mavenContent { snapshotsOnly() }
         }
     }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention")
 }
 
 include(":verifierApp")

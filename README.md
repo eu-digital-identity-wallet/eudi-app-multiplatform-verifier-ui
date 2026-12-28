@@ -70,7 +70,7 @@ Alternatively, you can build it yourself using Xcode for iOS or Android Studio f
 
 #### Required tools
 
-- **JDK 17** (the Gradle toolchain is pinned to 17)
+- **JDK 17 or newer** to start Gradle. Gradle itself runs on JDK 21, the `androidVerifierApp` module needs JDK 17, and Gradle downloads either one if it is missing
 - **Android Studio** (latest stable) — for the Android app
 - **Xcode 26 or newer** — for the iOS app (note that iOS is currently UI-only)
 - **Git**
